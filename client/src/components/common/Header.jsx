@@ -1,142 +1,138 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import logo from "../../assets/tutu-lulu-logo.png";
+import "./Header.css";
 
 export default function Header({ darkMode, setDarkMode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const location = useLocation();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const navLinks = [
-    { to: "/", name: "Home" },
-    { to: "/booking", name: "Booking" },
-    { to: "/tours", name: "Tours" },
-    { to: "/about", name: "About Us" },
-    { to: "/contact", name: "Contact Us" },
-  ];
-
-  const styles = {
-    header: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      padding: "25px 30px",
-      // 🔮 FIXED: Back to your exact original purple gradient permanently!
-      background: "linear-gradient(90deg, #d33bad, #7b2cbf)",
-      color: "white",
-      position: "sticky",
-      top: 0,
-      zIndex: 1000,
-      transition: "background 0.3s ease",
-    },
-    logo: {
-      fontSize: "20px",
-      fontWeight: "bold",
-      color: "white",
-    },
-    menuIcon: {
-      fontSize: "26px",
-      cursor: "pointer",
-      display: isMobile ? "block" : "none",
-      color: "white",
-    },
-    nav: {
-      display: isMobile ? (menuOpen ? "flex" : "none") : "flex",
-      gap: "20px",
-      alignItems: "center",
-      ...(isMobile && menuOpen
-        ? {
-            flexDirection: "column",
-            position: "absolute",
-            top: "70px",
-            right: "20px",
-            background: "linear-gradient(180deg, #7b2cbf, #3a0ca3)",
-            padding: "15px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-          }
-        : {}),
-    },
-    link: (isActive) => ({
-      color: "white",
-      textDecoration: "none",
-      fontWeight: isActive ? "700" : "500",
-      padding: "4px 0",
-      transition: "opacity 0.2s",
-      borderBottom: isActive ? "2px solid white" : "2px solid transparent",
-      paddingBottom: "4px",
-    }),
-    loginBtn: {
-      backgroundColor: darkMode ? "#4d6aeeff" : "white",
-      color: darkMode ? "white" : "#111",
-      padding: "6px 16px",
-      borderRadius: "7px",
-      textDecoration: "none",
-      fontWeight: "600",
-      border: darkMode ? "2px solid #ffffffff" : "none",
-      transition: "background 0.3s, color 0.3s",
-    },
-    themeBtn: {
-      background: darkMode ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.2)",
-      border: "1px solid white",
-      color: "white",
-      padding: "6px 14px",
-      borderRadius: "20px",
-      cursor: "pointer",
-      fontSize: "14px",
-      display: "flex",
-      alignItems: "center",
-      gap: "6px",
-      transition: "all 0.3s ease",
-      fontWeight: "500",
-    },
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
   };
+
+  const navLinkClass = ({ isActive }) =>
+    isActive ? "nav-link active" : "nav-link";
 
   return (
     <header style={styles.header}>
-      <div style={styles.logo}>🌴 Tutu & Lulu </div>
-
-      {/* Mobile Menu Icon */}
-      <div style={styles.menuIcon} onClick={() => setMenuOpen(!menuOpen)}>
-        {menuOpen ? "✕" : "☰"}
-      </div>
-
-      <nav style={styles.nav}>
-        {navLinks.map((link) => {
-          const isActive =
-            link.to === "/"
-              ? location.pathname === "/"
-              : location.pathname.startsWith(link.to);
-
-          return (
-            <Link
-              key={link.to}
-              to={link.to}
-              style={styles.link(isActive)}
-              onClick={() => setMenuOpen(false)}
-            >
-              {link.name}
-            </Link>
-          );
-        })}
-
-        {/* 🌗 Theme Toggle Button */}
-        <button
-          onClick={() => setDarkMode(!darkMode)}
-          style={styles.themeBtn}
+      <div style={styles.inner}>
+        <Link
+          to="/"
+          className="tutu-logo"
+          aria-label="Tutu & Lulu Tropical Tours and Travel Home"
         >
-          {darkMode ? "🌙 Dark" : "☀️ Light"}
-        </button>
-
-        <Link to="/login" style={styles.loginBtn} onClick={() => setMenuOpen(false)}>
-          Login
+          <img
+            src={logo}
+            alt="Tutu & Lulu - Tropical Tours and Travel"
+            className="tutu-logo-image"
+          />
         </Link>
-      </nav>
+
+        <nav style={styles.nav} aria-label="Main navigation">
+          <NavLink to="/" end className={navLinkClass} style={styles.link}>
+            Home
+          </NavLink>
+          <NavLink to="/booking" className={navLinkClass} style={styles.link}>
+            Booking
+          </NavLink>
+          <NavLink to="/tours" className={navLinkClass} style={styles.link}>
+            Tours
+          </NavLink>
+          <NavLink to="/about" className={navLinkClass} style={styles.link}>
+            About Us
+          </NavLink>
+          <NavLink to="/contact" className={navLinkClass} style={styles.link}>
+            Contact Us
+          </NavLink>
+          {user?.role === "admin" && (
+            <NavLink to="/admin" className={navLinkClass} style={styles.link}>
+              Admin
+            </NavLink>
+          )}
+        </nav>
+
+        <div style={styles.actions}>
+          <button
+            type="button"
+            onClick={() => setDarkMode((prev) => !prev)}
+            style={styles.themeBtn}
+          >
+            {darkMode ? "🌙 Dark" : "☀️ Light"}
+          </button>
+
+          {user ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={styles.authBtn}
+            >
+              Logout
+            </button>
+          ) : (
+            <Link to="/login" style={styles.authBtn}>
+              Login
+            </Link>
+          )}
+        </div>
+      </div>
     </header>
   );
 }
+
+const styles = {
+  header: {
+    position: "sticky",
+    top: 0,
+    zIndex: 1000,
+    background: "linear-gradient(90deg, #b81da8 0%, #5b14a8 100%)",
+    boxShadow: "0 6px 20px rgba(32, 9, 66, 0.25)",
+  },
+  inner: {
+    maxWidth: 1280,
+    margin: "0 auto",
+    padding: "10px 24px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 16,
+    flexWrap: "wrap",
+  },
+  nav: {
+    display: "flex",
+    alignItems: "center",
+    gap: 20,
+    flexWrap: "wrap",
+  },
+  link: {
+    color: "#ffffff",
+    textDecoration: "none",
+    fontWeight: 600,
+    fontSize: 15,
+  },
+  actions: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+  },
+  themeBtn: {
+    padding: "8px 14px",
+    borderRadius: 999,
+    border: "1px solid rgba(255, 255, 255, 0.45)",
+    background: "rgba(255, 255, 255, 0.14)",
+    color: "#ffffff",
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  authBtn: {
+    padding: "8px 18px",
+    borderRadius: 10,
+    border: "none",
+    background: "#ffffff",
+    color: "#1f2937",
+    fontWeight: 700,
+    textDecoration: "none",
+    cursor: "pointer",
+  },
+};

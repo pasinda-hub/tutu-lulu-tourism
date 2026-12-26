@@ -1,30 +1,56 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function Login({ darkMode }) {
   const [isLogin, setIsLogin] = useState(true);
-  const [role, setRole] = useState("user");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) return setError("Please fill all fields");
-    setError("");
+    if (!email || !password || (!isLogin && !name)) {
+      return setError("Please fill all fields");
+    }
 
-    if (isLogin) {
-      if (role === "admin" && email === "admin@example.com" && password === "123456") {
-        localStorage.setItem("role", "admin");
-        navigate("/admin");
-      } else {
-        localStorage.setItem("role", "user");
-        navigate("/");
+    setError("");
+    setLoading(true);
+
+    try {
+      const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
+      const payload = isLogin ? { email, password } : { name, email, password };
+
+      const res = await fetch(`${API_URL}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        return setError(data.message || "Authentication failed");
       }
-    } else {
-      alert("Account created! Please login.");
-      setIsLogin(true);
+
+      if (isLogin) {
+        login(data.token, data.user.role);
+        navigate(data.user.role === "admin" ? "/admin" : "/");
+      } else {
+        alert("Account created! Please login.");
+        setIsLogin(true);
+        setPassword("");
+      }
+    } catch (err) {
+      setError("Cannot reach server. Make sure the backend is running.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -43,12 +69,10 @@ export default function Login({ darkMode }) {
 
   return (
     <div style={styles.page(t)}>
-      {/* Background Blobs */}
       <div style={styles.blob(t, 500, -150, -150, "20s")} />
       <div style={styles.blob(t, 400, "auto", "auto", "25s", true)} />
       <div style={styles.blob(t, 300, "40%", "30%", "30s")} />
 
-      {/* Card */}
       <div style={styles.card(t)}>
         <h2 style={styles.title}>{isLogin ? "Welcome Back" : "Create Account"}</h2>
         <p style={styles.subtitle(t)}>
@@ -58,25 +82,46 @@ export default function Login({ darkMode }) {
         {error && <div style={styles.error}>{error}</div>}
 
         <form onSubmit={handleSubmit} style={styles.form}>
-          <input type="email" placeholder="Email Address" value={email}
-            onChange={(e) => setEmail(e.target.value)} style={styles.input(t)} />
+          {!isLogin && (
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              style={styles.input(t)}
+            />
+          )}
 
-          <input type="password" placeholder="Password" value={password}
-            onChange={(e) => setPassword(e.target.value)} style={styles.input(t)} />
+          <input
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={styles.input(t)}
+          />
 
-          <select value={role} onChange={(e) => setRole(e.target.value)} style={styles.input(t)}>
-            <option value="user">User</option>
-            <option value="admin">Admin</option>
-          </select>
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={styles.input(t)}
+          />
 
-          <button type="submit" style={styles.button}>
-            {isLogin ? "Login" : "Sign Up"}
+          <button type="submit" disabled={loading} style={styles.button}>
+            {loading ? "Please wait..." : isLogin ? "Login" : "Sign Up"}
           </button>
         </form>
 
         <p style={styles.switchText(t)}>
           {isLogin ? "Don't have an account?" : "Already have an account?"}
-          <span onClick={() => setIsLogin(!isLogin)} style={styles.switchLink}>
+          <span
+            onClick={() => {
+              setIsLogin(!isLogin);
+              setError("");
+            }}
+            style={styles.switchLink}
+          >
             {isLogin ? " Sign Up" : " Login"}
           </span>
         </p>
@@ -90,8 +135,6 @@ export default function Login({ darkMode }) {
   );
 }
 
-/* ========== STYLES ========== */
-
 const styles = {
   page: (t) => ({
     minHeight: "100vh",
@@ -103,7 +146,6 @@ const styles = {
     position: "relative",
     overflow: "hidden",
   }),
-
   blob: (t, size, top, left, speed, reverse) => ({
     position: "absolute",
     width: size,
@@ -116,7 +158,6 @@ const styles = {
     background: "linear-gradient(135deg,#667eea,#764ba2)",
     animation: `rotate ${speed} linear infinite ${reverse ? "reverse" : ""}`,
   }),
-
   card: (t) => ({
     width: "100%",
     maxWidth: "420px",
@@ -129,12 +170,9 @@ const styles = {
     textAlign: "center",
     zIndex: 2,
   }),
-
   title: { fontSize: "clamp(22px, 5vw, 28px)", fontWeight: 700 },
   subtitle: (t) => ({ fontSize: "14px", color: t.textSub, marginBottom: "20px" }),
-
   form: { display: "flex", flexDirection: "column", gap: "14px" },
-
   input: (t) => ({
     padding: "12px 16px",
     borderRadius: "10px",
@@ -144,7 +182,6 @@ const styles = {
     color: t.inputText,
     outline: "none",
   }),
-
   button: {
     padding: "12px",
     borderRadius: "12px",
@@ -155,7 +192,6 @@ const styles = {
     background: "linear-gradient(135deg,#667eea,#764ba2)",
     color: "white",
   },
-
   error: {
     color: "#fff",
     background: "rgba(255,107,107,0.2)",
@@ -164,10 +200,6 @@ const styles = {
     padding: "10px",
     fontSize: "14px",
   },
-
   switchText: (t) => ({ marginTop: "18px", fontSize: "14px", color: t.textSub }),
   switchLink: { color: "#667eea", cursor: "pointer", fontWeight: 600 },
 };
-
-
-

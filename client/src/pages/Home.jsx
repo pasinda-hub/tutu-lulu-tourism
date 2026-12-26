@@ -1,3 +1,7 @@
+import Loader from "../components/common/Loader";
+
+
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -16,6 +20,8 @@ import {
   Palmtree,
 } from "lucide-react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function HomePage({ darkMode }) {
   const navigate = useNavigate();
   const [tours, setTours] = useState([]);
@@ -32,16 +38,13 @@ export default function HomePage({ darkMode }) {
 
   const fetchTours = async () => {
     try {
-      const savedTours = localStorage.getItem("tours");
-      if (savedTours) {
-        setTours(JSON.parse(savedTours));
-      } else {
-        const res = await fetch("http://localhost:5000/api/tours");
-        const data = await res.json();
-        setTours(data);
-      }
+      const res = await fetch(`${API_URL}/api/tours`);
+      if (!res.ok) throw new Error("Failed to fetch tours");
+      const data = await res.json();
+      setTours(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching tours data endpoint:", error);
+      setTours([]);
     }
   };
 
@@ -53,12 +56,11 @@ export default function HomePage({ darkMode }) {
   ];
 
   const filteredTours = tours.filter((tour) => {
-    const matchesSearch = tour.title
-      ? tour.title.toLowerCase().includes(searchTerm.toLowerCase())
-      : false;
+    const title = tour.title || tour.destinations?.[0] || "";
+    const matchesSearch = title.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesCategory =
-      activeCategory === "all" || 
+      activeCategory === "all" ||
       (tour.category && tour.category.toLowerCase() === activeCategory.toLowerCase());
 
     return matchesSearch && matchesCategory;
@@ -125,7 +127,30 @@ export default function HomePage({ darkMode }) {
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: "120px 20px 80px", textAlign: "center",
       }}>
-        <div style={{ width: "100%", maxWidth: "900px", transition: "transform 0.5s ease-out", transform: `translateY(${scrollY * 0.3}px)` }}>
+        {/* ANIMATED SRI LANKA TOURISM BACKGROUND */}
+        <div className="hero-background" aria-hidden="true">
+          <div className="hero-bg-image bg-image-1" />
+          <div className="hero-bg-image bg-image-2" />
+          <div className="hero-bg-image bg-image-3" />
+          <div className="hero-bg-image bg-image-4" />
+          <div
+            className="hero-bg-overlay"
+            style={{
+              background: darkMode
+                ? "rgba(5, 7, 18, 0.68)"
+                : "rgba(245, 247, 255, 0.62)",
+            }}
+          />
+        </div>
+
+        <div style={{
+          width: "100%",
+          maxWidth: "900px",
+          position: "relative",
+          zIndex: 2,
+          transition: "transform 0.5s ease-out",
+          transform: `translateY(${scrollY * 0.3}px)`,
+        }}>
 
           {/* Badge */}
           <div style={{
@@ -188,14 +213,19 @@ export default function HomePage({ darkMode }) {
                 fontSize: "15px", background: "transparent", color: t.searchText,
               }}
             />
-            <button className="search-btn" style={{
-              display: "flex", alignItems: "center", gap: "6px",
-              padding: "14px 24px",
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-              color: "white", border: "none", borderRadius: "12px",
-              fontSize: "15px", fontWeight: "600", cursor: "pointer",
-              whiteSpace: "nowrap", flexShrink: 0,
-            }}>
+            <button
+              type="button"
+              onClick={() => navigate("/tours")}
+              className="search-btn"
+              style={{
+                display: "flex", alignItems: "center", gap: "6px",
+                padding: "14px 24px",
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                color: "white", border: "none", borderRadius: "12px",
+                fontSize: "15px", fontWeight: "600", cursor: "pointer",
+                whiteSpace: "nowrap", flexShrink: 0,
+              }}
+            >
               <span className="search-btn-text">Search</span>
               <ArrowRight size={18} />
             </button>
@@ -318,90 +348,101 @@ export default function HomePage({ darkMode }) {
           <h2 className="section-title" style={{ fontWeight: "700", color: t.text, fontFamily: "'Poppins', sans-serif", transition: "color 0.4s", margin: 0 }}>
             Popular Tours
           </h2>
-          <button style={{
-            display: "flex", alignItems: "center", gap: "8px",
-            padding: "10px 20px",
-            background: t.viewAllBg, backdropFilter: "blur(10px)",
-            border: `1px solid ${t.viewAllBorder}`, borderRadius: "12px",
-            color: t.viewAllText,
-            fontSize: "15px", fontWeight: "600", cursor: "pointer",
-            transition: "all 0.3s ease",
-          }}>
+          <button
+            type="button"
+            onClick={() => navigate("/tours")}
+            style={{
+              display: "flex", alignItems: "center", gap: "8px",
+              padding: "10px 20px",
+              background: t.viewAllBg, backdropFilter: "blur(10px)",
+              border: `1px solid ${t.viewAllBorder}`, borderRadius: "12px",
+              color: t.viewAllText,
+              fontSize: "15px", fontWeight: "600", cursor: "pointer",
+              transition: "all 0.3s ease",
+            }}
+          >
             View All Tours
             <ArrowRight size={17} />
           </button>
         </div>
 
         <div className="tours-grid" style={{ display: "grid", gap: "24px", maxWidth: "1400px", margin: "0 auto" }}>
-          {filteredTours.slice(0, 6).map((tour, index) => (
-            <div
-              key={tour._id || index}
-              onClick={() => navigate(`/tours/${tour._id || index}`)}
-              style={{
-                background: t.cardBg, backdropFilter: "blur(10px)",
-                border: `1px solid ${t.cardBorder}`, borderRadius: "20px",
-                overflow: "hidden", cursor: "pointer",
-                transition: "all 0.3s ease",
-                animation: `fadeInUp 0.6s ease-out ${index * 0.1}s backwards`,
-                boxShadow: darkMode ? "none" : "0 4px 16px rgba(0,0,0,0.06)",
-              }}
-            >
-              <div style={{ position: "relative", height: "220px", background: t.tourImageBg }}>
-                {tour.image ? (
-                  <img
-                    src={tour.image}
-                    alt={tour.title}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
+          {filteredTours.slice(0, 6).map((tour, index) => {
+            const tourId = tour._id || index;
+            const title = tour.title || tour.destinations?.[0] || "Sri Lanka Tour";
+            const price = tour.price ?? tour.packages?.[0]?.pricePerDay ?? 0;
+
+            return (
+              <div
+                key={tourId}
+                onClick={() => navigate(`/tours/${tourId}`)}
+                style={{
+                  background: t.cardBg, backdropFilter: "blur(10px)",
+                  border: `1px solid ${t.cardBorder}`, borderRadius: "20px",
+                  overflow: "hidden", cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  animation: `fadeInUp 0.6s ease-out ${index * 0.1}s backwards`,
+                  boxShadow: darkMode ? "none" : "0 4px 16px rgba(0,0,0,0.06)",
+                }}
+              >
+                <div style={{ position: "relative", height: "220px", background: t.tourImageBg }}>
+                  {tour.image ? (
+                    <img
+                      src={tour.image}
+                      alt={title}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    <div style={{
+                      width: "100%", height: "100%",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      color: darkMode ? "white" : "#667eea"
+                    }}>
+                      <MapPin size={44} style={{ opacity: 0.3 }} />
+                    </div>
+                  )}
+
                   <div style={{
-                    width: "100%", height: "100%",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: darkMode ? "white" : "#667eea"
+                    position: "absolute", top: "14px", right: "14px",
+                    display: "flex", alignItems: "center", gap: "4px",
+                    padding: "7px 11px", background: t.tourBadgeBg, borderRadius: "8px",
+                    fontSize: "13px", fontWeight: "600", color: t.tourBadgeText,
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
                   }}>
-                    <MapPin size={44} style={{ opacity: 0.3 }} />
+                    <Star size={13} fill="#ffd700" color="#ffd700" />
+                    <span>4.8</span>
                   </div>
-                )}
+                </div>
 
-                <div style={{
-                  position: "absolute", top: "14px", right: "14px",
-                  display: "flex", alignItems: "center", gap: "4px",
-                  padding: "7px 11px", background: t.tourBadgeBg, borderRadius: "8px",
-                  fontSize: "13px", fontWeight: "600", color: t.tourBadgeText,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                }}>
-                  <Star size={13} fill="#ffd700" color="#ffd700" />
-                  <span>4.8</span>
+                <div style={{ padding: "20px" }}>
+                  <h3 style={{ fontSize: "18px", fontWeight: "600", color: t.text, marginBottom: "16px", transition: "color 0.4s" }}>{title}</h3>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+                    <div>
+                      <p style={{ fontSize: "12px", color: t.textMuted, margin: "0 0 3px" }}>From</p>
+                      <p style={{ fontSize: "24px", fontWeight: "700", color: t.text, margin: 0, transition: "color 0.4s" }}>${price}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/booking/${tourId}`);
+                      }}
+                      style={{
+                        display: "flex", alignItems: "center", gap: "6px",
+                        padding: "10px 20px",
+                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                        color: "white", border: "none", borderRadius: "10px",
+                        fontSize: "14px", fontWeight: "600", cursor: "pointer",
+                      }}
+                    >
+                      Book Now
+                      <ArrowRight size={15} />
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              <div style={{ padding: "20px" }}>
-                <h3 style={{ fontSize: "18px", fontWeight: "600", color: t.text, marginBottom: "16px", transition: "color 0.4s" }}>{tour.title}</h3>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-                  <div>
-                    <p style={{ fontSize: "12px", color: t.textMuted, margin: "0 0 3px" }}>From</p>
-                    <p style={{ fontSize: "24px", fontWeight: "700", color: t.text, margin: 0, transition: "color 0.4s" }}>${tour.price}</p>
-                  </div>
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/book/${tour._id || index}`);
-                    }}
-                    style={{
-                      display: "flex", alignItems: "center", gap: "6px",
-                      padding: "10px 20px",
-                      background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                      color: "white", border: "none", borderRadius: "10px",
-                      fontSize: "14px", fontWeight: "600", cursor: "pointer",
-                    }}
-                  >
-                    Book Now
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Empty Search Fallback */}
@@ -431,6 +472,7 @@ export default function HomePage({ darkMode }) {
           </p>
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
             <button
+              type="button"
               onClick={() => navigate("/destinations")}
               style={{
                 display: "flex", alignItems: "center", gap: "8px",
@@ -444,6 +486,7 @@ export default function HomePage({ darkMode }) {
               <ArrowRight size={19} />
             </button>
             <button
+              type="button"
               onClick={() => navigate("/login")}
               style={{
                 padding: "16px 32px", background: "transparent",
@@ -460,8 +503,96 @@ export default function HomePage({ darkMode }) {
         </div>
       </section>
 
-      {/* ── RESPONSIVE RESPONSIVENESS MEDIA STYLES ── */}
+      {/* ── RESPONSIVE MEDIA STYLES ── */}
       <style>{`
+        /* Animated Sri Lankan tourism photos - hero section only */
+        .hero-section {
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+        }
+
+        .hero-background {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+
+        .hero-bg-image {
+          position: absolute;
+          inset: -18px;
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          filter: blur(2px);
+          opacity: 0;
+          transform: scale(1.08);
+          animation: sriLankaTourismSlideshow 28s ease-in-out infinite;
+          will-change: opacity, transform;
+        }
+
+        /* Add these four photos to client/public/images/ */
+        .bg-image-1 {
+          background-image: url("/images/sigiriya.jpg");
+          animation-delay: 0s;
+        }
+
+        .bg-image-2 {
+          background-image: url("/images/ella.jpg");
+          animation-delay: 7s;
+        }
+
+        .bg-image-3 {
+          background-image: url("/images/mirissa.jpg");
+          animation-delay: 14s;
+        }
+
+        .bg-image-4 {
+          background-image: url("/images/nuwara-eliya.jpg");
+          animation-delay: 21s;
+        }
+
+        .hero-bg-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          backdrop-filter: blur(1px);
+          -webkit-backdrop-filter: blur(1px);
+        }
+
+        @keyframes sriLankaTourismSlideshow {
+          0% {
+            opacity: 0;
+            transform: scale(1.08);
+          }
+          8% {
+            opacity: 0.58;
+          }
+          25% {
+            opacity: 0.58;
+            transform: scale(1.16);
+          }
+          34% {
+            opacity: 0;
+            transform: scale(1.19);
+          }
+          100% {
+            opacity: 0;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hero-bg-image {
+            animation: none;
+          }
+          .bg-image-1 {
+            opacity: 0.58;
+          }
+        }
+
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-20px); }
@@ -489,7 +620,7 @@ export default function HomePage({ darkMode }) {
         .search-btn-text { display: inline; }
         .stat-divider { display: block; }
         .cta-title { font-size: 42px; }
-        
+
         .tours-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
         .floating-cards { display: block; }
 

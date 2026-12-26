@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import "./Header.css";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -12,7 +14,6 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menu when route changes
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
@@ -39,36 +40,40 @@ const Navbar = () => {
           width: "100%",
           zIndex: 1000,
           background: "linear-gradient(90deg, #d33bad, #7b2cbf)",
-          boxShadow: scrolled ? "0 2px 16px rgba(0,0,0,0.25)" : "none",
+          boxShadow: scrolled ? "0 4px 18px rgba(0,0,0,0.28)" : "none",
           transition: "box-shadow 0.3s ease",
         }}
       >
         <div
+          className="navbar-inner"
           style={{
             maxWidth: "1280px",
             margin: "0 auto",
-            padding: "0 20px",
-            height: "64px",
+            padding: "0 clamp(12px, 2.5vw, 24px)",
+            height: "84px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            gap: "14px",
           }}
         >
-          {/* Logo */}
+          {/* Responsive Animated Logo */}
           <Link
             to="/"
-            style={{
-              fontSize: "20px",
-              fontWeight: "bold",
-              color: "white",
-              textDecoration: "none",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              flexShrink: 0,
-            }}
+            className="tutu-logo"
+            aria-label="Tutu Lulu Home"
           >
-            🌴 Tutu Lulu
+            {!imgError ? (
+              <img
+                src="/tutu-lulu-logo.png"
+                alt="Tutu Lulu"
+                onError={() => setImgError(true)}
+                className="tutu-logo-image"
+                decoding="async"
+              />
+            ) : (
+              <span className="tutu-logo-fallback">🌴 Tutu Lulu</span>
+            )}
           </Link>
 
           {/* Desktop Links */}
@@ -76,7 +81,7 @@ const Navbar = () => {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "28px",
+              gap: "clamp(14px, 2vw, 28px)",
             }}
             className="desktop-nav"
           >
@@ -84,14 +89,18 @@ const Navbar = () => {
               <Link
                 key={link.to}
                 to={link.to}
+                className={isActive(link.to) ? "nav-link active" : "nav-link"}
                 style={{
                   color: "white",
                   textDecoration: "none",
                   fontWeight: isActive(link.to) ? "700" : "500",
-                  fontSize: "15px",
-                  borderBottom: isActive(link.to) ? "2px solid white" : "2px solid transparent",
+                  fontSize: "15.5px",
+                  borderBottom: isActive(link.to)
+                    ? "2px solid white"
+                    : "2px solid transparent",
                   paddingBottom: "4px",
                   transition: "border-color 0.3s, font-weight 0.3s",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {link.name}
@@ -103,13 +112,14 @@ const Navbar = () => {
               style={{
                 backgroundColor: "white",
                 color: "#111",
-                padding: "7px 18px",
-                borderRadius: "6px",
+                padding: "8px 20px",
+                borderRadius: "7px",
                 textDecoration: "none",
                 fontWeight: "600",
-                fontSize: "14px",
-                marginLeft: "8px",
+                fontSize: "14.5px",
+                marginLeft: "4px",
                 transition: "opacity 0.3s",
+                whiteSpace: "nowrap",
               }}
             >
               Login
@@ -118,6 +128,7 @@ const Navbar = () => {
 
           {/* Hamburger — mobile & tablet only */}
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             className="hamburger-btn"
             style={{
@@ -131,25 +142,28 @@ const Navbar = () => {
               gap: "5px",
               padding: "6px",
               borderRadius: "6px",
+              flexShrink: 0,
             }}
             aria-label="Toggle menu"
           >
             <span
               style={{
                 display: "block",
-                width: "24px",
-                height: "2px",
+                width: "26px",
+                height: "2.5px",
                 background: "white",
                 borderRadius: "2px",
                 transition: "transform 0.3s, opacity 0.3s",
-                transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none",
+                transform: menuOpen
+                  ? "rotate(45deg) translate(5px, 5px)"
+                  : "none",
               }}
             />
             <span
               style={{
                 display: "block",
-                width: "24px",
-                height: "2px",
+                width: "26px",
+                height: "2.5px",
                 background: "white",
                 borderRadius: "2px",
                 transition: "opacity 0.3s",
@@ -159,12 +173,14 @@ const Navbar = () => {
             <span
               style={{
                 display: "block",
-                width: "24px",
-                height: "2px",
+                width: "26px",
+                height: "2.5px",
                 background: "white",
                 borderRadius: "2px",
                 transition: "transform 0.3s, opacity 0.3s",
-                transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none",
+                transform: menuOpen
+                  ? "rotate(-45deg) translate(5px, -5px)"
+                  : "none",
               }}
             />
           </button>
@@ -174,13 +190,18 @@ const Navbar = () => {
         <div
           className="mobile-menu"
           style={{
-            maxHeight: menuOpen ? "400px" : "0",
+            maxHeight: menuOpen ? "420px" : "0",
             overflow: "hidden",
             transition: "max-height 0.35s ease",
             background: "linear-gradient(180deg, #7b2cbf, #3a0ca3)",
           }}
         >
-          <div style={{ padding: menuOpen ? "12px 20px 20px" : "0 20px", transition: "padding 0.3s" }}>
+          <div
+            style={{
+              padding: menuOpen ? "12px 20px 20px" : "0 20px",
+              transition: "padding 0.3s",
+            }}
+          >
             {links.map((link) => (
               <Link
                 key={link.to}
@@ -193,7 +214,9 @@ const Navbar = () => {
                   fontSize: "16px",
                   padding: "11px 0",
                   borderBottom: "1px solid rgba(255,255,255,0.15)",
-                  borderLeft: isActive(link.to) ? "3px solid white" : "3px solid transparent",
+                  borderLeft: isActive(link.to)
+                    ? "3px solid white"
+                    : "3px solid transparent",
                   paddingLeft: isActive(link.to) ? "10px" : "0",
                   transition: "border-color 0.3s, padding-left 0.3s",
                 }}
@@ -225,21 +248,19 @@ const Navbar = () => {
 
       {/* Responsive rules */}
       <style>{`
-        /* Desktop: 769px+ — show links, hide hamburger */
         @media (min-width: 769px) {
           .desktop-nav { display: flex !important; }
           .hamburger-btn { display: none !important; }
           .mobile-menu { display: none !important; }
         }
 
-        /* Tablet & Mobile: 768px and below — hide links, show hamburger */
         @media (max-width: 768px) {
+          .navbar-inner { height: 72px !important; }
           .desktop-nav { display: none !important; }
           .hamburger-btn { display: flex !important; }
           .mobile-menu { display: block !important; }
         }
 
-        /* Small mobile: tighten padding */
         @media (max-width: 400px) {
           .hamburger-btn { margin-left: auto; }
         }

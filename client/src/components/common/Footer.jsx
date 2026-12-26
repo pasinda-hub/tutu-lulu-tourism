@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Footer() {
   return (
     <footer style={styles.footer}>
@@ -8,10 +10,10 @@ export default function Footer() {
         <p style={styles.tagline}>Explore Sri Lanka with unforgettable journeys ✈️</p>
 
         <div style={styles.links}>
-          <a href="/" style={styles.link}>Home</a>
-          <a href="/tours" style={styles.link}>Tours</a>
-          <a href="/contact" style={styles.link}>Contact</a>
-          <a href="/about" style={styles.link}>About</a>
+          <Link to="/" style={styles.link}>Home</Link>
+          <Link to="/tours" style={styles.link}>Tours</Link>
+          <Link to="/contact" style={styles.link}>Contact</Link>
+          <Link to="/about" style={styles.link}>About</Link>
         </div>
 
         <p style={styles.email}>📩 info@tutululu.com</p>
@@ -32,7 +34,7 @@ export default function Footer() {
 
 const styles = {
   footer: {
-    marginTop: "00px",
+    marginTop: "0px",
     background: "linear-gradient(180deg, #7b2cbf, #3a0ca3)",
     backdropFilter: "blur(12px)",
     color: "white",
@@ -55,9 +57,6 @@ const styles = {
   logo: {
     fontSize: "24px",
     marginBottom: "10px",
-    background: "white",
-    WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
   },
   tagline: {
     opacity: 0.8,
@@ -75,7 +74,6 @@ const styles = {
     textDecoration: "none",
     fontSize: "14px",
     opacity: 0.85,
-    transition: "0.3s",
   },
   email: {
     marginBottom: "20px",
@@ -91,7 +89,6 @@ const styles = {
   icon: {
     fontSize: "18px",
     cursor: "pointer",
-    transition: "transform 0.3s ease",
   },
   copy: {
     fontSize: "12px",

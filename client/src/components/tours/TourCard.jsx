@@ -1,71 +1,111 @@
 import { Link } from "react-router-dom";
 
-const TourCard = ({ tour }) => {
+const TourCard = ({ tour, darkMode = false }) => {
+  const tourId = tour._id || tour.id;
+  const title = tour.title || tour.destinations?.[0] || "Sri Lanka Tour";
+
+  const rawLocation =
+    tour.location ||
+    (Array.isArray(tour.destinations) && tour.destinations.length > 0
+      ? tour.destinations.join(", ")
+      : "Sri Lanka");
+  const location = /sri lanka/i.test(rawLocation) ? rawLocation : `${rawLocation}, Sri Lanka`;
+
+  const price = tour.price ?? tour.packages?.[0]?.pricePerDay ?? 0;
+  const days = tour.days ?? tour.maxAllowedDays ?? 5;
+  const photo =
+    tour.image ||
+    tour.photo ||
+    "https://images.unsplash.com/photo-1587502536263-3d5b0b1b89b4";
+
   return (
-    <div className="relative rounded-3xl overflow-hidden shadow-2xl group transition-transform duration-500 hover:scale-105 hover:shadow-3xl perspective-1000">
-
-      {/* Neon Animated Border */}
-      <div className="absolute inset-0 rounded-3xl border-2 border-transparent group-hover:border-blue-400/70 animate-pulse pointer-events-none"></div>
-
-      {/* Image Container */}
-      <div className="aspect-[4/3] w-full overflow-hidden relative">
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        borderRadius: "20px",
+        overflow: "hidden",
+        background: darkMode ? "rgba(255,255,255,0.06)" : "#ffffff",
+        border: darkMode ? "1px solid rgba(255,255,255,0.12)" : "1px solid rgba(0,0,0,0.08)",
+        boxShadow: "0 10px 28px rgba(0,0,0,0.08)",
+      }}
+    >
+      <div style={{ width: "100%", height: "210px", overflow: "hidden", flexShrink: 0 }}>
         <img
-          src={tour.photo}
-          alt={tour.title}
-          className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
+          src={photo}
+          alt={title}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+            display: "block",
+          }}
         />
-
-        {/* Moving Neon Streak */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute h-1 w-full bg-gradient-to-r from-transparent via-blue-400/60 to-transparent animate-neon-streak top-1/4"></div>
-          <div className="absolute h-1 w-full bg-gradient-to-r from-transparent via-pink-400/60 to-transparent animate-neon-streak animation-delay-200 top-1/2"></div>
-          <div className="absolute h-1 w-full bg-gradient-to-r from-transparent via-purple-400/60 to-transparent animate-neon-streak animation-delay-400 top-3/4"></div>
-        </div>
-
-        {/* Top Title Overlay */}
-        <div className="absolute top-0 left-0 w-full p-4 bg-black/40 backdrop-blur-sm text-white rounded-b-xl">
-          <h3 className="text-xl font-bold tracking-wide drop-shadow-lg">
-            {tour.title}
-          </h3>
-          <p className="text-sm text-blue-400 font-semibold">{tour.location}</p>
-        </div>
-
-        {/* Bottom Description + Price + Button */}
-        <div className="absolute bottom-0 left-0 w-full p-5 bg-black/50 backdrop-blur-md text-white rounded-t-xl">
-          <p className="text-sm text-gray-200 line-clamp-3 drop-shadow-md">
-            Embark on an unforgettable journey exploring <span className="text-blue-400 font-semibold">{tour.location}</span>. Adventure, culture, and breathtaking views await!
-          </p>
-
-          <div className="flex items-center justify-between mt-4">
-            <span className="text-xl font-semibold text-yellow-400 drop-shadow-md">
-              ${tour.price}
-            </span>
-
-            <Link
-              to={`/tours/${tour.id}`}
-              className="px-5 py-2 bg-blue-500 rounded-full text-sm font-medium uppercase tracking-wide shadow-lg hover:scale-110 hover:shadow-blue-400/50 transition-all duration-500 animate-pulse"
-            >
-              Explore
-            </Link>
-          </div>
-        </div>
       </div>
 
-      {/* Neon Streak Animation CSS */}
-      <style>
-        {`
-          @keyframes neon-streak {
-            0% { transform: translateX(-100%); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateX(100%); opacity: 0; }
-          }
-          .animate-neon-streak {
-            animation: neon-streak 3s linear infinite;
-          }
-          .animation-delay-200 { animation-delay: 0.2s; }
-          .animation-delay-400 { animation-delay: 0.4s; }
-        `}
-      </style>
+      <div
+        style={{
+          padding: "18px 20px",
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          justifyContent: "space-between",
+          gap: "12px",
+          color: darkMode ? "#f8fafc" : "#1f2937",
+        }}
+      >
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
+            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>{title}</h3>
+            <span style={{ fontSize: "12px", opacity: 0.75, whiteSpace: "nowrap" }}>{days} Days</span>
+          </div>
+          <p style={{ margin: "4px 0 10px", fontSize: "13px", color: "#667eea", fontWeight: 600 }}>
+            {location}
+          </p>
+          <p
+            style={{
+              margin: 0,
+              fontSize: "13px",
+              lineHeight: 1.5,
+              opacity: 0.82,
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            Explore {location} with curated stops, local guides, and flexible packages.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingTop: "10px",
+            borderTop: darkMode ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.06)",
+          }}
+        >
+          <span style={{ fontSize: "18px", fontWeight: 800, color: "#d97706" }}>${price}</span>
+
+          <Link
+            to={`/tours/${tourId}`}
+            style={{
+              padding: "8px 16px",
+              borderRadius: "999px",
+              fontSize: "13px",
+              fontWeight: 600,
+              textDecoration: "none",
+              color: "#fff",
+              background: "linear-gradient(135deg, #667eea, #764ba2)",
+            }}
+          >
+            Explore
+          </Link>
+        </div>
+      </div>
     </div>
   );
 };

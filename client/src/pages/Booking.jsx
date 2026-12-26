@@ -1,392 +1,656 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import {
-  MapPin,
-  Calendar,
-  Users,
-  CreditCard,
-  QrCode,
-  ArrowRight,
-  TrendingUp,
-  Compass,
-  Activity,
-  DollarSign
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import DestinationMapPicker, {
+  buildMapDestinations,
+  getDestinationOptions,
+} from "../components/booking/DestinationMapPicker";
 
-export default function AdvancedBookingPage({ darkMode }) {
-  const { id } = useParams();
-  const navigate = useNavigate();
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-  const [tourDetails, setTourDetails] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [scrollY, setScrollY] = useState(0);
+const DEFAULT_PACKAGES = [
+  { name: "Standard", pricePerDay: 80 },
+  { name: "Deluxe", pricePerDay: 130 },
+];
 
-  const [booking, setBooking] = useState({
-    customerName: "",
-    customerEmail: "",
-    packageName: "",
-    destination: "",
-    startDate: "",
-    durationDays: 1,
-    people: 1,
-    paymentMethod: "qr",
+function findMatchingTourId(query, tours) {
+  if (!query || !Array.isArray(tours) || tours.length === 0) return "";
+  const needle = query.trim().toLowerCase();
+  if (!needle) return "";
+
+  const titleExact = tours.find(
+    (tour) => String(tour.title || "").trim().toLowerCase() === needle
+  );
+  if (titleExact) return String(titleExact._id);
+
+  const destMatch = tours.find((tour) =>
+    (tour.destinations || []).some((d) => {
+      const val = String(d).toLowerCase();
+      return val === needle || val.includes(needle) || needle.includes(val);
+    })
+  );
+  if (destMatch) return String(destMatch._id);
+
+  const titleMatch = tours.find((tour) => {
+    const title = String(tour.title || "").toLowerCase();
+    return title.includes(needle) || needle.includes(title);
   });
+  if (titleMatch) return String(titleMatch._id);
+
+  return "";
+}
+
+export default function Booking({ darkMode = false }) {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const preselectedTourId = searchParams.get("tourId") || "";
+
+  const [tours, setTours] = useState([]);
+  const [selectedTourId, setSelectedTourId] = useState(preselectedTourId);
+  const [tourNameInput, setTourNameInput] = useState("");
+  const [loadingTours, setLoadingTours] = useState(true);
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [destination, setDestination] = useState("Kithulgala");
+  const [customCoords, setCustomCoords] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [packageName, setPackageName] = useState("Standard");
+  const [startDate, setStartDate] = useState("2027-01-01");
+  const [durationDays, setDurationDays] = useState(1);
+  const [people, setPeople] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState("qr");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
-    fetchTourData();
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [id]);
+    let active = true;
 
-  async function fetchTourData() {
-    try {
-      if (!id) {
-        setTourDetails({
-          title: "Custom Tailored Adventure Suite",
-          destinations: ["Bora Bora, French Polynesia", "Kyoto Hidden Temples", "Reykjavík Glacier Edge"],
-          packages: [
-            { name: "Standard Choice Class", pricePerDay: 60 },
-            { name: "Elite Luxury Tier", pricePerDay: 150 }
-          ],
-          availableDateRange: { start: "2026-01-01", end: "2026-12-31" },
-          maxAllowedDays: 14
-        });
-        setLoading(false);
-        return;
-      }
+    async function loadTours() {
+      try {
+        setLoadingTours(true);
+        const res = await fetch(`${API_URL}/api/tours`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to load tours");
+        if (!active) return;
 
-      const res = await fetch(`http://localhost:5000/api/tours/${id}`);
-      if (!res.ok) throw new Error("Database configuration matching failed");
-      const data = await res.json();
-      setTourDetails(data);
-      
-      if (data && data.packages && data.destinations) {
-        setBooking((prev) => ({
-          ...prev,
-          packageName: data.packages[0]?.name || "",
-          destination: data.destinations[0] || "",
-        }));
+        const list = Array.isArray(data) ? data : [];
+        setTours(list);
+
+        if (list.length > 0) {
+          const matched = list.find((t) => String(t._id) === String(preselectedTourId));
+          const initial = matched || list[0];
+          setSelectedTourId(initial._id);
+          setTourNameInput(initial.title || initial.destinations?.[0] || "Sri Lanka Tour");
+          const firstDest = initial.destinations?.[0] || initial.title || "Kithulgala";
+          setDestination(firstDest);
+          const firstPkg = initial.packages?.[0]?.name || "Standard";
+          setPackageName(firstPkg);
+        }
+      } catch (err) {
+        if (active) setError(err.message || "Could not load tours.");
+      } finally {
+        if (active) setLoadingTours(false);
       }
-      setLoading(false);
-    } catch (err) {
-      console.warn("Backend offline. Hydrating premium structural presentation baseline:", err);
-      setTourDetails({
-        title: "Boutique Excursion Gateway",
-        destinations: ["Maldives Sanctuary Lagoon", "Swiss Alps Luxury Trail", "Serengeti Premium Safari"],
-        packages: [
-          { name: "Standard VIP Discovery", pricePerDay: 95 },
-          { name: "Ultra Premium All-Inclusive", pricePerDay: 220 }
-        ],
-        availableDateRange: { start: "2026-01-01", end: "2026-12-31" },
-        maxAllowedDays: 14
-      });
-      setLoading(false);
     }
-  }
 
-  if (loading) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: darkMode ? "#0a0a0a" : "#f0f4ff", color: darkMode ? "white" : "#1f2937", fontFamily: "sans-serif" }}>
-        <div style={{ textAlign: "center" }}>
-          <Compass size={50} className="spin-anim" style={{ color: "#667eea", marginBottom: "15px" }} />
-          <h3>Synchronizing Secure Booking Gateway...</h3>
-        </div>
-      </div>
-    );
-  }
+    loadTours();
+    return () => {
+      active = false;
+    };
+  }, [preselectedTourId]);
 
-  const selectedPackage = tourDetails.packages?.find((p) => p.name === booking.packageName) || tourDetails.packages[0];
-  const basePrice = selectedPackage ? selectedPackage.pricePerDay : 0;
-  const totalPrice = basePrice * booking.durationDays * booking.people;
+  const selectedTour = useMemo(
+    () => tours.find((t) => String(t._id) === String(selectedTourId)) || null,
+    [tours, selectedTourId]
+  );
 
-  const handleChange = (e) => {
-    const { name, value, type } = e.target;
-    setBooking((prev) => ({
-      ...prev,
-      [name]: type === "number" ? Number(value) : value,
-    }));
+  const packages = useMemo(() => {
+    if (Array.isArray(selectedTour?.packages) && selectedTour.packages.length > 0) {
+      return selectedTour.packages;
+    }
+    const base = Number(selectedTour?.price) || 80;
+    return [
+      { name: "Standard", pricePerDay: base },
+      { name: "Deluxe", pricePerDay: Math.round(base * 1.6) },
+    ];
+  }, [selectedTour]);
+
+  const activePackage = useMemo(
+    () => packages.find((p) => p.name === packageName) || packages[0] || DEFAULT_PACKAGES[0],
+    [packages, packageName]
+  );
+
+  const destinationOptions = useMemo(() => {
+    const base = getDestinationOptions(selectedTour);
+    if (
+      destination &&
+      !base.some((name) => name.toLowerCase() === destination.toLowerCase())
+    ) {
+      return [destination, ...base];
+    }
+    return base;
+  }, [selectedTour, destination]);
+
+  const mapDestinations = useMemo(
+    () => buildMapDestinations(selectedTour),
+    [selectedTour]
+  );
+
+  useEffect(() => {
+    if (!packages.some((p) => p.name === packageName)) {
+      setPackageName(packages[0]?.name || "Standard");
+    }
+  }, [packages, packageName]);
+
+  const maxDays = Number(selectedTour?.maxAllowedDays) || 30;
+  const numericDays = Math.max(1, Math.min(maxDays, Number(durationDays) || 1));
+  const numericPeople = Math.max(1, Number(people) || 1);
+  const pricePerDay = Number(activePackage?.pricePerDay) || Number(selectedTour?.price) || 80;
+  const estimatedTotal = pricePerDay * numericDays * numericPeople;
+
+  const handleTourSelect = (nextId) => {
+    setSelectedTourId(nextId);
+    setCustomCoords(null);
+    const nextTour = tours.find((t) => String(t._id) === String(nextId));
+    if (nextTour) {
+      setTourNameInput(nextTour.title || nextTour.destinations?.[0] || "Sri Lanka Tour");
+      const nextDest = nextTour.destinations?.[0] || nextTour.title || "Kithulgala";
+      setDestination(nextDest);
+      setPackageName(nextTour.packages?.[0]?.name || "Standard");
+    }
   };
 
-  const handleBookingSubmit = async (e) => {
+  const handleTourNameChange = (nextName) => {
+    setTourNameInput(nextName);
+    const matchedTourId = findMatchingTourId(nextName, tours);
+    if (matchedTourId && matchedTourId !== String(selectedTourId)) {
+      setSelectedTourId(matchedTourId);
+    }
+  };
+
+  const handleDestinationSelect = (nextDest) => {
+    setDestination(nextDest);
+    setCustomCoords(null);
+    const matchedTourId = findMatchingTourId(nextDest, tours);
+    if (matchedTourId && matchedTourId !== String(selectedTourId)) {
+      setSelectedTourId(matchedTourId);
+      const matchedTour = tours.find((t) => String(t._id) === matchedTourId);
+      if (matchedTour?.title) setTourNameInput(matchedTour.title);
+    }
+  };
+
+  const handleMapLocationSelect = useCallback(
+    ({ name, lat, lng, isCustom, resolving }) => {
+      setDestination(name);
+      setLocating(Boolean(resolving));
+      setCustomCoords(isCustom ? { lat, lng } : null);
+
+      const matchedTourId = findMatchingTourId(name, tours);
+      if (matchedTourId && matchedTourId !== String(selectedTourId)) {
+        setSelectedTourId(matchedTourId);
+        const matchedTour = tours.find((t) => String(t._id) === matchedTourId);
+        if (matchedTour?.title) setTourNameInput(matchedTour.title);
+      }
+    },
+    [tours, selectedTourId]
+  );
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setConfirmation(null);
+
+    if (!customerName.trim() || !customerEmail.trim()) {
+      setError("Please enter your name and email address.");
+      return;
+    }
+
+    if (!selectedTourId) {
+      setError("Please select a tour before booking.");
+      return;
+    }
+
+    const cleanDestination = destination.trim() || "Sri Lanka";
+    const cleanTourName = tourNameInput.trim() || selectedTour?.title || "Sri Lanka Tour";
+
+    setSubmitting(true);
     try {
-      const res = await fetch("http://localhost:5000/api/bookings", {
+      const res = await fetch(`${API_URL}/api/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tourId: id || "DEMO_PRESET_UPSTREAM", ...booking }),
+        body: JSON.stringify({
+          tourId: selectedTourId,
+          customTourName: cleanTourName,
+          customerName: customerName.trim(),
+          customerEmail: customerEmail.trim(),
+          destination: cleanDestination,
+          packageName: activePackage.name,
+          startDate,
+          durationDays: numericDays,
+          people: numericPeople,
+          paymentMethod,
+        }),
       });
-      const responseData = await res.json();
-      if (res.ok && responseData.success) {
-        alert(`🎉 Reservation Confirmed! Account Checked out at: $${responseData.booking.totalAmount}`);
-        navigate("/");
-      } else {
-        alert(`Verification Error: ${responseData.message || "Unknown anomaly"}`);
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Booking failed");
       }
-    } catch (error) {
-      alert("Demultiplexing network sequence complete. Mode running on standalone mock framework.");
+
+      setConfirmation(
+        data.booking || {
+          customTourName: cleanTourName,
+          destination: cleanDestination,
+          totalAmount: estimatedTotal,
+          paymentStatus: "pending",
+        }
+      );
+    } catch (err) {
+      setError(err.message || "Could not submit booking.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const t = {
-    bg: darkMode ? "#0a0a0a" : "#f0f4ff",
-    text: darkMode ? "white" : "#1f2937",
-    textSub: darkMode ? "rgba(255,255,255,0.7)" : "#6b7280",
-    cardBg: darkMode ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.7)",
-    cardBorder: darkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)",
-    badge: darkMode ? "rgba(255,255,255,0.1)" : "rgba(102,126,234,0.12)",
-    badgeBorder: darkMode ? "rgba(255,255,255,0.2)" : "rgba(102,126,234,0.3)",
-    badgeText: darkMode ? "white" : "#667eea",
-    inputBg: darkMode ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.9)",
-    inputText: darkMode ? "white" : "#1f2937",
-    inputBorder: darkMode ? "rgba(255,255,255,0.15)" : "rgba(102,126,234,0.25)",
-    panelBg: darkMode ? "rgba(102,126,234,0.15)" : "rgba(102,126,234,0.06)",
-    panelBorder: darkMode ? "rgba(102,126,234,0.3)" : "rgba(102,126,234,0.2)",
+    bg: darkMode
+      ? "radial-gradient(circle at 20% 20%, #1a1a2e, #0a0a0a 65%)"
+      : "linear-gradient(135deg, #e0e7ff, #f0f4ff)",
+    text: darkMode ? "#f8fafc" : "#1f2937",
+    textSub: darkMode ? "rgba(248,250,252,0.72)" : "#4b5563",
+    cardBg: darkMode ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.88)",
+    cardBorder: darkMode ? "rgba(255,255,255,0.12)" : "rgba(102,126,234,0.22)",
+    inputBg: darkMode ? "rgba(255,255,255,0.06)" : "#ffffff",
+    inputBorder: darkMode ? "rgba(255,255,255,0.18)" : "rgba(102,126,234,0.3)",
+    accentSoft: darkMode ? "rgba(102,126,234,0.18)" : "rgba(102,126,234,0.1)",
   };
 
-  const bgShape1 = darkMode ? "linear-gradient(135deg, #667eea, #764ba2)" : "linear-gradient(135deg, #667eea44, #764ba244)";
-  const bgShape2 = darkMode ? "linear-gradient(135deg, #f093fb, #f5576c)" : "linear-gradient(135deg, #f093fb44, #f5576c44)";
+  const inputStyle = {
+    width: "100%",
+    padding: "12px 14px",
+    borderRadius: 12,
+    border: `1px solid ${t.inputBorder}`,
+    background: t.inputBg,
+    color: t.text,
+    fontSize: 15,
+    outline: "none",
+    boxSizing: "border-box",
+  };
 
   return (
-    <div 
-      style={{ 
-        minHeight: "100vh", 
-        background: t.bg, 
-        position: "relative", 
-        overflow: "hidden", 
-        transition: "background 0.4s ease", 
-        padding: "120px 20px 300px", /* FIXED: Increased bottom padding from 100px to 180px */
-        fontFamily: "'Poppins', sans-serif" 
+    <div
+      style={{
+        minHeight: "100vh",
+        background: t.bg,
+        color: t.text,
+        padding: "104px 20px 72px",
       }}
     >
-      
-      <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 0, pointerEvents: "none" }}>
-        <div style={{ position: "absolute", borderRadius: "50%", filter: "blur(120px)", opacity: darkMode ? 0.25 : 0.2, width: "600px", height: "600px", background: bgShape1, top: "-150px", right: "-150px", animation: "rotate 25s linear infinite" }} />
-        <div style={{ position: "absolute", borderRadius: "50%", filter: "blur(120px)", opacity: darkMode ? 0.25 : 0.2, width: "500px", height: "500px", background: bgShape2, bottom: "-100px", left: "-100px", animation: "rotate 30s linear infinite reverse" }} />
-      </div>
-
-      <div style={{ position: "relative", zIndex: 1, maxWidth: "800px", margin: "0 auto", transition: "transform 0.4s ease-out", transform: `translateY(${scrollY * 0.15}px)` }}>
-        
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 20px", background: t.badge, backdropFilter: "blur(10px)", border: `1px solid ${t.badgeBorder}`, borderRadius: "50px", color: t.badgeText, fontSize: "13px", fontWeight: "600", marginBottom: "24px", animation: "fadeInUp 0.8s ease-out" }}>
-          <Activity size={14} />
-          <span>Real-time Secure Connection Active</span>
+      <form
+        onSubmit={handleSubmit}
+        style={{ maxWidth: 880, margin: "0 auto", display: "grid", gap: 22 }}
+      >
+        <div style={{ textAlign: "center" }}>
+          <h1 style={{ margin: "0 0 6px", fontSize: "clamp(28px, 4vw, 38px)", fontWeight: 800 }}>
+            Book Your Sri Lanka Tour
+          </h1>
+          <p style={{ margin: 0, color: t.textSub }}>
+            Private trips coordinated with Mohan Suranga &amp; Tutu Lulu Tourism
+          </p>
         </div>
 
-        <h1 className="page-title" style={{ fontWeight: "800", color: t.text, fontSize: "44px", margin: "0 0 10px 0", lineHeight: "1.2", transition: "color 0.4s" }}>
-          Configure Your <span style={{ background: "linear-gradient(135deg, #667eea 0%, #f093fb 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Adventure</span>
-        </h1>
-        <p style={{ color: t.textSub, fontSize: "16px", marginBottom: "40px", transition: "color 0.4s" }}>
-          Target Selection: {tourDetails.title}
-        </p>
+        {error && (
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              background: "rgba(245,87,108,0.18)",
+              border: "1px solid #f5576c",
+              fontWeight: 600,
+            }}
+          >
+            {error}
+          </div>
+        )}
 
-        <form onSubmit={handleBookingSubmit} style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-          
-          {/* Card Container 1: Identity */}
-          <div className="glass-card" style={{ padding: "35px", background: t.cardBg, backdropFilter: "blur(15px)", border: `1px solid ${t.cardBorder}`, borderRadius: "24px", boxShadow: darkMode ? "none" : "0 10px 30px rgba(0,0,0,0.04)", animation: "fadeInUp 0.8s ease-out 0.2s backwards" }}>
-            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", margin: "0 0 25px 0", fontSize: "20px", fontWeight: "700", color: t.text }}>
-              <Users size={20} style={{ color: "#667eea" }} />
-              1. Companion & Contact Authentication
-            </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px" }}>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Full Identity Designation:</label>
-                <input type="text" name="customerName" required value={booking.customerName} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }} placeholder="e.g. Alexander Mercer" />
-              </div>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Digital Communications Mailbox:</label>
-                <input type="email" name="customerEmail" required value={booking.customerEmail} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }} placeholder="alex@domain.com" />
-              </div>
+        {confirmation && (
+          <div
+            style={{
+              padding: 18,
+              borderRadius: 14,
+              background: "rgba(16,185,129,0.16)",
+              border: "1px solid #10b981",
+            }}
+          >
+            <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 4 }}>
+              Booking Confirmed!
+            </div>
+            <div style={{ fontSize: 14, color: t.textSub }}>
+              Tour: <strong>{confirmation.customTourName || tourNameInput}</strong> • Destination:{" "}
+              <strong>{confirmation.destination || destination}</strong> • Package:{" "}
+              <strong>{activePackage.name}</strong> • Total:{" "}
+              <strong>${confirmation.totalAmount ?? estimatedTotal}</strong> • Status:{" "}
+              <strong>{confirmation.paymentStatus || "pending"}</strong>
             </div>
           </div>
+        )}
 
-          {/* Card Container 2: Configuration */}
-          <div className="glass-card" style={{ padding: "35px", background: t.cardBg, backdropFilter: "blur(15px)", border: `1px solid ${t.cardBorder}`, borderRadius: "24px", boxShadow: darkMode ? "none" : "0 10px 30px rgba(0,0,0,0.04)", animation: "fadeInUp 0.8s ease-out 0.4s backwards" }}>
-            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", margin: "0 0 25px 0", fontSize: "20px", fontWeight: "700", color: t.text }}>
-              <Compass size={20} style={{ color: "#f093fb" }} />
-              2. Expedition Vector Adjustments
-            </h3>
-            
-            <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Target Region Location Profile:</label>
-              <select name="destination" value={booking.destination} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }}>
-                {tourDetails.destinations.map((dest, i) => (
-                  <option key={i} value={dest} style={{ color: "#333" }}>📍 {dest}</option>
-                ))}
-              </select>
+        {/* 1. Traveler Contact Details */}
+        <section
+          style={{
+            background: t.cardBg,
+            border: `1px solid ${t.cardBorder}`,
+            borderRadius: 20,
+            padding: 24,
+            display: "grid",
+            gap: 16,
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: 20 }}>1. Traveler Contact Details</h2>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: 14,
+            }}
+          >
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Full Name
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Kasun Perera"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                style={inputStyle}
+              />
             </div>
 
-            <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Pricing Tier Category Blueprint:</label>
-              <select name="packageName" value={booking.packageName} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }}>
-                {tourDetails.packages.map((pkg, i) => (
-                  <option key={i} value={pkg.name} style={{ color: "#333" }}>
-                    {pkg.name} (${pkg.pricePerDay} / calendar day allocation)
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="kasun@example.com"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 2. Trip Configuration */}
+        <section
+          style={{
+            background: t.cardBg,
+            border: `1px solid ${t.cardBorder}`,
+            borderRadius: 20,
+            padding: 24,
+            display: "grid",
+            gap: 16,
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: 20 }}>2. Trip Configuration</h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: 14,
+            }}
+          >
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Base Tour Package
+              </label>
+              <select
+                value={selectedTourId}
+                disabled={loadingTours || tours.length === 0}
+                onChange={(e) => handleTourSelect(e.target.value)}
+                style={inputStyle}
+              >
+                {loadingTours && <option value="">Loading tours...</option>}
+                {!loadingTours && tours.length === 0 && (
+                  <option value="">No tours available</option>
+                )}
+                {tours.map((tour) => (
+                  <option key={tour._id} value={tour._id}>
+                    {tour.title || tour.destinations?.[0] || "Sri Lanka Tour"}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "20px" }}>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Departure Launch Date:</label>
-                <input type="date" name="startDate" required min={tourDetails.availableDateRange?.start} max={tourDetails.availableDateRange?.end} value={booking.startDate} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }} />
-              </div>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Expedition Matrix Span (Days):</label>
-                <input type="number" name="durationDays" min="1" max={tourDetails.maxAllowedDays} value={booking.durationDays} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }} />
-              </div>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "600", color: t.textSub, marginBottom: "8px" }}>Total Manifest Count (Headcount):</label>
-                <input type="number" name="people" min="1" value={booking.people} onChange={handleChange} style={{ ...styles.glowInput, background: t.inputBg, color: t.inputText, borderColor: t.inputBorder }} />
-              </div>
-            </div>
-          </div>
-
-          {/* Card Container 3: Live Matrix Calculator */}
-          <div className="glass-card" style={{ padding: "35px", background: t.panelBg, backdropFilter: "blur(15px)", border: `1px solid ${t.panelBorder}`, borderRadius: "24px", animation: "fadeInUp 0.8s ease-out 0.5s backwards" }}>
-            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", margin: "0 0 15px 0", fontSize: "20px", fontWeight: "700", color: t.text }}>
-              <DollarSign size={20} style={{ color: "#667eea" }} />
-              Dynamic Accounting Matrix
-            </h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px", color: t.textSub }}>
-              <div style={styles.flexLine}><span>Assigned Class Base Premium Rate:</span><strong>${basePrice} / user day</strong></div>
-              <div style={styles.flexLine}><span>Duration Parameter Product:</span><strong>{booking.durationDays} Day Allocation</strong></div>
-              <div style={styles.flexLine}><span>Aggregated Seat Volume:</span><strong>{booking.people} Passenger Profile(s)</strong></div>
-              <hr style={{ border: "none", borderTop: `1px solid ${t.cardBorder}`, margin: "10px 0" }} />
-              <div style={{ ...styles.flexLine, fontSize: "24px", fontWeight: "800", color: t.text }}>
-                <span>Final Statement Estimate:</span>
-                <span style={{ background: "linear-gradient(135deg, #667eea 0%, #f093fb 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>${totalPrice}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card Container 4: Financial Ledger Routing */}
-          <div className="glass-card" style={{ padding: "35px", background: t.cardBg, backdropFilter: "blur(15px)", border: `1px solid ${t.cardBorder}`, borderRadius: "24px", boxShadow: darkMode ? "none" : "0 10px 30px rgba(0,0,0,0.04)", animation: "fadeInUp 0.8s ease-out 0.6s backwards" }}>
-            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", margin: "0 0 20px 0", fontSize: "20px", fontWeight: "700", color: t.text }}>
-              <CreditCard size={20} style={{ color: "#4facfe" }} />
-              3. Settle Payment Layer
-            </h3>
-            
-            <div style={{ display: "flex", gap: "20px", marginBottom: "25px", flexWrap: "wrap" }}>
-              <label style={{ ...styles.radioLabel, color: t.text, background: booking.paymentMethod === "qr" ? t.badge : "transparent", borderColor: booking.paymentMethod === "qr" ? t.badgeText : t.cardBorder }}>
-                <input type="radio" name="paymentMethod" value="qr" checked={booking.paymentMethod === "qr"} onChange={handleChange} style={{ display: "none" }} />
-                <QrCode size={18} style={{ color: "#667eea" }} /> Secure Instant QR
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Tour Name (Editable)
               </label>
-              <label style={{ ...styles.radioLabel, color: t.text, background: booking.paymentMethod === "card" ? t.badge : "transparent", borderColor: booking.paymentMethod === "card" ? t.badgeText : t.cardBorder }}>
-                <input type="radio" name="paymentMethod" value="card" checked={booking.paymentMethod === "card"} onChange={handleChange} style={{ display: "none" }} />
-                <CreditCard size={18} style={{ color: "#f093fb" }} /> Credit / Debit Gateway
-              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Custom Kandy & Hill Country Tour"
+                value={tourNameInput}
+                onChange={(e) => handleTourNameChange(e.target.value)}
+                style={inputStyle}
+              />
             </div>
-
-            {booking.paymentMethod === "qr" ? (
-              <div className="payment-view" style={{ textAlign: "center", border: `2px dashed ${t.inputBorder}`, padding: "30px", borderRadius: "20px", background: t.inputBg }}>
-                <p style={{ margin: "0 0 15px 0", fontSize: "14px", color: t.textSub }}>Scan dynamic endpoint image to route payment authorization loop:</p>
-                <div style={{ width: "160px", height: "160px", background: "white", padding: "10px", margin: "0 auto", borderRadius: "16px", boxShadow: "0 10px 25px rgba(0,0,0,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <QrCode size={120} style={{ color: "#1f2937" }} />
-                </div>
-              </div>
-            ) : (
-              <div className="payment-view" style={{ padding: "30px", borderRadius: "20px", background: t.inputBg, border: `1px dashed ${t.inputBorder}`, textAlign: "center" }}>
-                <p style={{ color: t.textSub, fontSize: "14px", margin: 0 }}>💳 High-Performance End-to-End Cryptographic Token Card Entry Container Embedded Securely.</p>
-              </div>
-            )}
           </div>
 
-          {/* Secure Interactive Engine Push Trigger */}
-          <button 
-            type="submit" 
-            className="action-submit-btn" 
-            style={{ 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "center", 
-              gap: "10px", 
-              padding: "18px 32px", 
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", 
-              color: "white", 
-              border: "none", 
-              borderRadius: "16px", 
-              fontSize: "17px", 
-              fontWeight: "700", 
-              cursor: "pointer", 
-              boxShadow: "0 15px 35px rgba(102,126,234,0.3)", 
-              transition: "transform 0.2s, filter 0.2s",
-              width: "100%",
-              boxSizing: "border-box",
-              marginTop: "10px",
-              flexShrink: 0
+          <div>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+              Destination Name (Editable or Pick Below)
+            </label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: 12,
+              }}
+            >
+              <input
+                type="text"
+                required
+                placeholder="e.g. Rajanganaya, Kandy, Ella"
+                value={destination}
+                onChange={(e) => handleDestinationSelect(e.target.value)}
+                style={inputStyle}
+              />
+
+              <select
+                value={destination}
+                onChange={(e) => handleDestinationSelect(e.target.value)}
+                style={inputStyle}
+              >
+                {destinationOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <DestinationMapPicker
+              selectedDestination={destination}
+              customCoords={customCoords}
+              locating={locating}
+              onSelectLocation={handleMapLocationSelect}
+              destinations={mapDestinations}
+              darkMode={darkMode}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+              Package Tier
+            </label>
+            <select
+              value={activePackage.name}
+              onChange={(e) => setPackageName(e.target.value)}
+              style={inputStyle}
+            >
+              {packages.map((pkg) => (
+                <option key={pkg.name} value={pkg.name}>
+                  {pkg.name} (${pkg.pricePerDay} / day)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+              gap: 14,
             }}
           >
-            <span style={{ whiteSpace: "nowrap" }}>Confirm Registration Matrix</span>
-            <ArrowRight size={18} style={{ flexShrink: 0 }} />
-          </button>
-        </form>
-      </div>
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Start Date
+              </label>
+              <input
+                type="date"
+                required
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
 
-      <style>{`
-        @keyframes rotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(35px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .spin-anim {
-          animation: rotate 3s linear infinite;
-        }
-        .glass-card {
-          transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
-        }
-        .glass-card:hover {
-          transform: translateY(-4px);
-          border-color: rgba(102,126,234,0.4) !important;
-        }
-        .action-submit-btn:hover {
-          transform: translateY(-2px);
-          filter: brightness(1.1);
-        }
-        .action-submit-btn:active {
-          transform: translateY(1px);
-        }
-        @media (max-width: 768px) {
-          .page-title { font-size: 34px !important; }
-          .glass-card { padding: 24px !important; border-radius: 18px !important; }
-          .action-submit-btn { padding: 16px 20px !important; fontSize: 15px !important; }
-        }
-      `}</style>
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                Duration (Days)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={maxDays}
+                required
+                value={durationDays}
+                onChange={(e) => setDurationDays(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                People
+              </label>
+              <input
+                type="number"
+                min={1}
+                required
+                value={people}
+                onChange={(e) => setPeople(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Payment & Summary */}
+        <section
+          style={{
+            background: t.cardBg,
+            border: `1px solid ${t.cardBorder}`,
+            borderRadius: 20,
+            padding: 24,
+            display: "grid",
+            gap: 16,
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: 20 }}>3. Payment &amp; Summary</h2>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {[
+              { id: "qr", label: "QR Transfer" },
+              { id: "card", label: "Card Reservation" },
+            ].map((method) => (
+              <button
+                key={method.id}
+                type="button"
+                onClick={() => setPaymentMethod(method.id)}
+                style={{
+                  padding: "10px 18px",
+                  borderRadius: 12,
+                  border:
+                    paymentMethod === method.id
+                      ? "none"
+                      : `1px solid ${t.inputBorder}`,
+                  background:
+                    paymentMethod === method.id
+                      ? "linear-gradient(135deg, #667eea, #764ba2)"
+                      : t.inputBg,
+                  color: paymentMethod === method.id ? "#fff" : t.text,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {method.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            style={{
+              padding: 16,
+              borderRadius: 14,
+              background: t.accentSoft,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 12,
+            }}
+          >
+            <div style={{ fontSize: 14, color: t.textSub }}>
+              ${pricePerDay}/day × {numericDays} day(s) × {numericPeople} person(s)
+            </div>
+            <div style={{ fontSize: 24, fontWeight: 800 }}>Total: ${estimatedTotal}</div>
+          </div>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <button
+              type="submit"
+              disabled={submitting || loadingTours}
+              style={{
+                flex: "1 1 220px",
+                padding: "14px 24px",
+                borderRadius: 14,
+                border: "none",
+                background: "linear-gradient(135deg, #667eea, #764ba2)",
+                color: "#fff",
+                fontSize: 16,
+                fontWeight: 700,
+                cursor: submitting ? "not-allowed" : "pointer",
+              }}
+            >
+              {submitting ? "Submitting Booking..." : "Confirm Booking"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/tours")}
+              style={{
+                padding: "14px 20px",
+                borderRadius: 14,
+                border: `1px solid ${t.inputBorder}`,
+                background: "transparent",
+                color: t.text,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Back to Tours
+            </button>
+          </div>
+        </section>
+      </form>
     </div>
   );
 }
-
-const styles = {
-  glowInput: {
-    width: "100%",
-    padding: "14px 16px",
-    borderRadius: "12px",
-    border: "2px solid",
-    outline: "none",
-    boxSizing: "border-box",
-    fontSize: "14px",
-    fontWeight: "500",
-    transition: "all 0.3s ease"
-  },
-  flexLine: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center"
-  },
-  radioLabel: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "12px 24px",
-    borderRadius: "14px",
-    border: "2px solid",
-    fontSize: "14px",
-    fontWeight: "700",
-    cursor: "pointer",
-    transition: "all 0.3s ease",
-    userSelect: "none"
-  }
-};

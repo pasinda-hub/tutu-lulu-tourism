@@ -1,17 +1,69 @@
 import mongoose from "mongoose";
 
-const BookingSchema = new mongoose.Schema({
-  tourId: { type: String, required: true },
-  customerName: { type: String, required: true },
-  customerEmail: { type: String, required: true },
-  destination: { type: String, required: true },
-  packageName: { type: String, required: true },
-  startDate: { type: Date, required: true },
-  durationDays: { type: Number, required: true },
-  people: { type: Number, required: true },
-  totalAmount: { type: Number, required: true }, 
-  paymentMethod: { type: String, required: true },
-  paymentStatus: { type: String, enum: ["pending", "paid", "failed"], default: "pending" }
-}, { timestamps: true });
+const bookingSchema = new mongoose.Schema(
+  {
+    tourId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Tour",
+      required: true,
+    },
+    customTourName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    customerName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    customerEmail: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
+    },
+    destination: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    packageName: {
+      type: String,
+      default: "Standard",
+      trim: true,
+    },
+    startDate: {
+      type: Date,
+      required: true,
+    },
+    durationDays: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    people: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    totalAmount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ["qr", "card"],
+      default: "qr",
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "paid", "failed"],
+      default: "pending",
+    },
+  },
+  { timestamps: true }
+);
 
-export default mongoose.model("Booking", BookingSchema);
+export default mongoose.model("Booking", bookingSchema);

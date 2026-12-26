@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Tutu & Lulu Responsive Animated Logo & Navbar Styles
+   ========================================================================== */
+
+.tutu-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  flex-shrink: 0;
+  perspective: 600px;
+  text-decoration: none;
+  line-height: 0;
+  animation: tutuLogoAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tutu-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 235, 165, 0.42) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  pointer-events: none;
+  animation: tutuLogoSweep 5.5s ease-in-out infinite;
+}
+
+.tutu-logo-image {
+  display: block;
+  width: clamp(160px, 22vw, 255px);
+  height: clamp(46px, 6.4vw, 68px);
+  object-fit: cover;
+  object-position: center;
+  border-radius: 10px;
+  animation: tutuLogoFloat 4s ease-in-out infinite;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.35s ease;
+}
+
+.tutu-logo:hover .tutu-logo-image,
+.tutu-logo:focus-visible .tutu-logo-image {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.65));
+}
+
+.tutu-logo-fallback {
+  padding: 0 14px;
+  height: clamp(46px, 6.4vw, 68px);
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: clamp(15px, 1.8vw, 18px);
+  white-space: nowrap;
+}
+
+.nav-link.active {
+  border-bottom: 2px solid #ffffff;
+  padding-bottom: 4px;
+}
+
+@keyframes tutuLogoAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tutuLogoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes tutuLogoSweep {
+  0%,
+  65% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(160%);
+  }
+}
+
+/* Tablets & smaller laptops */
+@media (max-width: 1024px) {
+  .tutu-logo-image {
+    width: 205px;
+    height: 56px;
+  }
+}
+
+/* Phones */
+@media (max-width: 768px) {
+  .tutu-logo {
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .tutu-logo-image {
+    width: 168px;
+    height: 46px;
+    border-radius: 8px;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  .tutu-logo-image {
+    width: 142px;
+    height: 40px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .tutu-logo,
+  .tutu-logo::after,
+  .tutu-logo-image {
+    animation: none;
+    transition: none;
+  }
+}

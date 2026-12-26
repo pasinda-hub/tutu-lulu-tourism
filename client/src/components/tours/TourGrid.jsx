@@ -1,45 +1,88 @@
+import { useEffect, useState } from "react";
 import TourCard from "./TourCard";
 
-const tours = [
-  {
-    id: 1,
-    title: "Mirissa Beach Escape",
-    location: "Mirissa, Sri Lanka",
-    price: 800,
-    photo:
-      "https://www.authenticindiatours.com/app/uploads/2022/05/Mirissa-Sri-Lanka-whale-watching-1400x550-c-default.jpg",
-  },
-  {
-    id: 2,
-    title: "Kandy Cultural Tour",
-    location: "Kandy, Sri Lanka",
-    price: 300,
-    photo:
-      "https://www.ceylonexpeditions.com/medias/destination_places/big/130/kandy-1.jpg",
-  },
-  {
-    id: 3,
-    title: "Yala Safari Adventure",
-    location: "Yala, Sri Lanka",
-    price: 1000,
-    photo:
-      "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/09/f2/0f/25.jpg",
-  },
-  {
-    id: 4,
-    title: "Ella Scenic Tour",
-    location: "Ella, Sri Lanka",
-    price: 700,
-    photo:
-      "https://duqjpivknq39s.cloudfront.net/2019/02/800x750-4.jpg",
-  },
-];
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-const TourGrid = () => {
+const TourGrid = ({ filter = "all", sortBy = "popular", darkMode = false }) => {
+  const [tours, setTours] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadTours() {
+      try {
+        setLoading(true);
+        setError("");
+        const res = await fetch(`${API_URL}/api/tours`);
+        if (!res.ok) throw new Error("Failed to load tours");
+        const data = await res.json();
+        if (active) setTours(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (active) setError(err.message || "Error fetching tours");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadTours();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filtered = tours.filter((tour) => {
+    if (filter === "all") return true;
+    return (tour.category || "").toLowerCase() === filter.toLowerCase();
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const priceA = a.price ?? a.packages?.[0]?.pricePerDay ?? 0;
+    const priceB = b.price ?? b.packages?.[0]?.pricePerDay ?? 0;
+    if (sortBy === "price-low") return priceA - priceB;
+    if (sortBy === "price-high") return priceB - priceA;
+    if (sortBy === "rating") return (b.rating || 4.8) - (a.rating || 4.8);
+    return 0;
+  });
+
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", padding: "48px", color: darkMode ? "#fff" : "#1f2937" }}>
+        Loading tours...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ textAlign: "center", padding: "48px", color: "#f5576c" }}>
+        {error}
+      </div>
+    );
+  }
+
+  if (sorted.length === 0) {
+    return (
+      <div style={{ textAlign: "center", padding: "48px", color: darkMode ? "#ccc" : "#6b7280" }}>
+        No tours found for this filter.
+      </div>
+    );
+  }
+
   return (
-    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 p-6 perspective-1000">
-      {tours.map((tour) => (
-        <TourCard key={tour.id} tour={tour} />
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+        gap: "24px",
+        maxWidth: "1200px",
+        margin: "0 auto",
+        padding: "24px",
+      }}
+    >
+      {sorted.map((tour) => (
+        <TourCard key={tour._id || tour.id} tour={tour} darkMode={darkMode} />
       ))}
     </div>
   );
