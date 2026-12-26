@@ -99,7 +99,7 @@ export default function Header({ darkMode, setDarkMode }) {
 
   return (
     <header style={styles.header}>
-      <div style={styles.logo}>🌴 Tutu Lulu Tourism</div>
+      <div style={styles.logo}>🌴 Tutu & Lulu </div>
 
       {/* Mobile Menu Icon */}
       <div style={styles.menuIcon} onClick={() => setMenuOpen(!menuOpen)}>
