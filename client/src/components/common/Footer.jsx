@@ -16,7 +16,7 @@ export default function Footer() {
           <Link to="/about" style={styles.link}>About</Link>
         </div>
 
-        <p style={styles.email}>📩 info@tutululu.com</p>
+        <p style={styles.email}>📩 mohantheliar@gmail.com</p>
 
         <div style={styles.socials}>
           <span style={styles.icon}>🌐</span>
