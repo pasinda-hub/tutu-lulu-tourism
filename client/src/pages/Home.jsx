@@ -473,7 +473,7 @@ export default function HomePage({ darkMode }) {
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
             <button
               type="button"
-              onClick={() => navigate("/destinations")}
+              onClick={() => navigate("/Tours")}
               style={{
                 display: "flex", alignItems: "center", gap: "8px",
                 padding: "16px 32px",
