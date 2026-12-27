@@ -1,7 +1,29 @@
-/* ==========================================================================
-   Tutu & Lulu Responsive Animated Logo & Navbar Styles
-   ========================================================================== */
+.site-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: linear-gradient(90deg, #d33bad, #7b2cbf);
+  transition: box-shadow 0.3s ease;
+}
 
+.site-navbar.scrolled {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+}
+
+.navbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(12px, 2.5vw, 24px);
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* Logo */
 .tutu-logo {
   display: inline-flex;
   align-items: center;
@@ -13,7 +35,6 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   cursor: pointer;
   flex-shrink: 0;
-  perspective: 600px;
   text-decoration: none;
   line-height: 0;
   animation: tutuLogoAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -42,9 +63,7 @@
   object-position: center;
   border-radius: 10px;
   animation: tutuLogoFloat 4s ease-in-out infinite;
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
 }
 
 .tutu-logo:hover .tutu-logo-image,
@@ -64,9 +83,138 @@
   white-space: nowrap;
 }
 
-.nav-link.active {
-  border-bottom: 2px solid #ffffff;
+/* Desktop Navigation */
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 26px);
+}
+
+.nav-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  border-bottom: 2px solid transparent;
   padding-bottom: 4px;
+  transition: border-color 0.25s ease, opacity 0.25s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  opacity: 0.9;
+}
+
+.nav-link.active {
+  font-weight: 700;
+  border-bottom-color: #ffffff;
+}
+
+.login-btn {
+  background-color: #ffffff;
+  color: #111111;
+  padding: 8px 18px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14.5px;
+  margin-left: 4px;
+  transition: opacity 0.25s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.login-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* Hamburger Button */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.hamburger-line {
+  display: block;
+  width: 26px;
+  height: 2.5px;
+  background: #ffffff;
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* Mobile / Tablet Dropdown */
+.mobile-menu {
+  display: none;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+  background: linear-gradient(180deg, #7b2cbf, #3a0ca3);
+}
+
+.mobile-menu.open {
+  max-height: 440px;
+}
+
+.mobile-menu-inner {
+  padding: 0 20px;
+  transition: padding 0.3s ease;
+}
+
+.mobile-menu.open .mobile-menu-inner {
+  padding: 12px 20px 20px;
+}
+
+.mobile-nav-link {
+  display: block;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 3px solid transparent;
+  transition: border-color 0.25s ease, padding-left 0.25s ease;
+}
+
+.mobile-nav-link.active {
+  font-weight: 700;
+  border-left-color: #ffffff;
+  padding-left: 10px;
+}
+
+.mobile-login-btn {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  background-color: #ffffff;
+  color: #111111;
+  padding: 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
 }
 
 @keyframes tutuLogoAppear {
@@ -100,18 +248,33 @@
   }
 }
 
-/* Tablets & smaller laptops */
+/* Tablets & smaller laptops (<= 1024px) */
 @media (max-width: 1024px) {
+  .desktop-nav {
+    display: none;
+  }
+
+  .hamburger-btn {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
   .tutu-logo-image {
     width: 205px;
     height: 56px;
   }
 }
 
-/* Phones */
+/* Phones (<= 768px) */
 @media (max-width: 768px) {
+  .navbar-inner {
+    height: 72px;
+  }
+
   .tutu-logo {
-    border-width: 2px;
     border-radius: 10px;
   }
 
@@ -122,19 +285,24 @@
   }
 }
 
-/* Very narrow phones */
+/* Very narrow phones (<= 380px) */
 @media (max-width: 380px) {
+  .hamburger-btn {
+    margin-left: auto;
+  }
+
   .tutu-logo-image {
     width: 142px;
     height: 40px;
   }
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .tutu-logo,
   .tutu-logo::after,
-  .tutu-logo-image {
+  .tutu-logo-image,
+  .mobile-menu,
+  .hamburger-line {
     animation: none;
     transition: none;
   }
