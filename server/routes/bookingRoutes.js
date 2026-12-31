@@ -2,6 +2,7 @@ import express from "express";
 import Booking from "../models/Booking.js";
 import Tour from "../models/Tour.js";
 import { authenticateToken, requireAdmin } from "../middleware.js";
+import { sendAdminEmail } from "../utils/sendAdminEmail.js";
 
 const router = express.Router();
 
@@ -59,20 +60,49 @@ router.post("/", async (req, res, next) => {
         ? customTourName.trim()
         : tour.title || tour.destinations?.[0] || "Sri Lanka Tour";
 
+    const cleanDestination =
+      destination?.trim() || tour.destinations?.[0] || "Sri Lanka";
+    const cleanPackageName = selectedPkg?.name || "Standard";
+    const cleanPaymentMethod = paymentMethod || "qr";
+
     const booking = await Booking.create({
       tourId: tour._id,
       customTourName: cleanTourName,
       customerName: customerName?.trim(),
       customerEmail: customerEmail?.trim().toLowerCase(),
-      destination: destination?.trim() || tour.destinations?.[0] || "Sri Lanka",
-      packageName: selectedPkg?.name || "Standard",
+      destination: cleanDestination,
+      packageName: cleanPackageName,
       startDate,
       durationDays: days,
       people: count,
       totalAmount,
-      paymentMethod: paymentMethod || "qr",
+      paymentMethod: cleanPaymentMethod,
       paymentStatus: "pending",
     });
+
+    try {
+      await sendAdminEmail({
+        subject: `New Tour Booking: ${cleanTourName}`,
+        replyTo: booking.customerEmail,
+        html: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
+            <h2 style="color: #4f46e5;">New Booking Received — Tutu Lulu Tourism</h2>
+            <p><strong>Customer Name:</strong> ${booking.customerName}</p>
+            <p><strong>Customer Email:</strong> ${booking.customerEmail}</p>
+            <p><strong>Tour Name:</strong> ${cleanTourName}</p>
+            <p><strong>Destination:</strong> ${cleanDestination}</p>
+            <p><strong>Package:</strong> ${cleanPackageName}</p>
+            <p><strong>Start Date:</strong> ${startDate || "N/A"}</p>
+            <p><strong>Duration:</strong> ${days} day(s)</p>
+            <p><strong>People:</strong> ${count}</p>
+            <p><strong>Estimated Total:</strong> $${totalAmount}</p>
+            <p><strong>Payment Method:</strong> ${cleanPaymentMethod}</p>
+          </div>
+        `,
+      });
+    } catch (mailErr) {
+      console.error("Booking admin email failed:", mailErr);
+    }
 
     res.status(201).json({ success: true, booking });
   } catch (err) {

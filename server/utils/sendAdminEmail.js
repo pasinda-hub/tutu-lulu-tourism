@@ -1,4 +1,4 @@
-const nodemailer = require("nodemailer");
+import nodemailer from "nodemailer";
 
 function createTransporter() {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
@@ -14,7 +14,7 @@ function createTransporter() {
   });
 }
 
-async function sendAdminEmail({ subject, html, replyTo }) {
+export async function sendAdminEmail({ subject, html, replyTo }) {
   const transporter = createTransporter();
   const adminRecipient = process.env.ADMIN_EMAIL || process.env.EMAIL_USER;
 
@@ -33,5 +33,3 @@ async function sendAdminEmail({ subject, html, replyTo }) {
 
   return true;
 }
-
-module.exports = { sendAdminEmail };
