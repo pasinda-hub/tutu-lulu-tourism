@@ -6,8 +6,8 @@ const TRIPADVISOR_URL =
 const OPERATOR_INFO = {
   businessName: "Mohan Suranga",
   email: "mohantheliar@gmail.com",
-  phone: "+94 77 665 6567",
-  phoneHref: "tel:+94776656567",
+  phone: "+94 77 715 6678",
+  phoneHref: "tel:+94777156678",
   experience: "Authorized driver for more than 10 years",
   vehicles: "Tuk tuk,SUV or AC van (depending on your preference)",
   operatorBio:
