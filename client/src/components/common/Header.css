@@ -1,108 +1,178 @@
+
+/* =========================================
+   GLOBAL NAVBAR
+========================================= */
+
 .site-navbar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
+  max-width: 100%;
   z-index: 1000;
   background: linear-gradient(90deg, #d33bad, #7b2cbf);
   transition: box-shadow 0.3s ease;
+  box-sizing: border-box;
 }
 
 .site-navbar.scrolled {
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
 }
 
+/* =========================================
+   NAVBAR INNER
+========================================= */
+
 .navbar-inner {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 0 clamp(12px, 2.5vw, 24px);
-  height: 84px;
+  padding: 0 24px;
+  height: 115px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+
+  box-sizing: border-box;
 }
 
-/* Logo */
+/* =========================================
+   LOGO
+========================================= */
+
 .tutu-logo {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  cursor: pointer;
-  flex-shrink: 0;
-  text-decoration: none;
-  line-height: 0;
-  animation: tutuLogoAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+  justify-content: flex-start;
+  gap: 14px;
 
-.tutu-logo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 235, 165, 0.42) 50%,
-    transparent 80%
-  );
-  transform: translateX(-140%);
-  pointer-events: none;
-  animation: tutuLogoSweep 5.5s ease-in-out infinite;
+  position: relative;
+  flex-shrink: 0;
+
+  overflow: visible;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1;
+
+  animation: tutuLogoAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tutu-logo-image {
   display: block;
-  width: clamp(160px, 22vw, 255px);
-  height: clamp(46px, 6.4vw, 68px);
-  object-fit: cover;
+
+  width: 130px;
+  height: 105px;
+
+  object-fit: contain;
   object-position: center;
-  border-radius: 10px;
+
+  border: none;
+  outline: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+
+  flex-shrink: 0;
+
   animation: tutuLogoFloat 4s ease-in-out infinite;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+
+  transition:
+    transform 0.35s ease,
+    filter 0.35s ease;
 }
 
 .tutu-logo:hover .tutu-logo-image,
 .tutu-logo:focus-visible .tutu-logo-image {
-  transform: scale(1.04);
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.65));
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+/* =========================================
+   BRAND NAME
+========================================= */
+
+.tutu-brand-name {
+  display: inline-block;
+
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1.4px;
+  line-height: 1;
+
+  white-space: nowrap;
+
+  background: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #ffffff 35%,
+    #ffe58a 50%,
+    #ffffff 65%,
+    #ffffff 100%
+  );
+
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+
+  animation: brandShimmer 5s linear infinite;
+}
+
+.tutu-brand-name span {
+  color: #ffd84d;
+  -webkit-text-fill-color: #ffd84d;
 }
 
 .tutu-logo-fallback {
-  padding: 0 14px;
-  height: clamp(46px, 6.4vw, 68px);
-  display: inline-flex;
-  align-items: center;
   color: #ffffff;
-  font-weight: 700;
-  font-size: clamp(15px, 1.8vw, 18px);
-  white-space: nowrap;
+  font-size: 28px;
+  font-weight: 800;
 }
 
-/* Desktop Navigation */
+/* =========================================
+   DESKTOP NAVIGATION
+========================================= */
+
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.8vw, 26px);
+  justify-content: flex-end;
+
+  gap: clamp(10px, 1.3vw, 22px);
+
+  margin-left: auto;
+  min-width: 0;
 }
 
 .nav-link {
   color: #ffffff;
   text-decoration: none;
+
   font-weight: 500;
   font-size: 15px;
+
   border-bottom: 2px solid transparent;
-  padding-bottom: 4px;
-  transition: border-color 0.25s ease, opacity 0.25s ease;
+  padding-bottom: 5px;
+
   white-space: nowrap;
+  flex-shrink: 0;
+
+  transition:
+    border-color 0.25s ease,
+    opacity 0.25s ease;
 }
 
 .nav-link:hover {
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .nav-link.active {
@@ -110,46 +180,102 @@
   border-bottom-color: #ffffff;
 }
 
-.login-btn {
-  background-color: #ffffff;
-  color: #111111;
-  padding: 8px 18px;
+/* =========================================
+   THEME BUTTON
+========================================= */
+
+.theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  padding: 8px 13px;
   border-radius: 7px;
-  text-decoration: none;
+
   font-weight: 600;
-  font-size: 14.5px;
-  margin-left: 4px;
-  transition: opacity 0.25s ease, transform 0.2s ease;
+  font-size: 13.5px;
+
+  cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+  color: #111111;
+
+  padding: 9px 18px;
+  border-radius: 7px;
+
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14.5px;
+
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  transition:
+    opacity 0.25s ease,
+    transform 0.2s ease;
 }
 
 .login-btn:hover {
   opacity: 0.92;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
-/* Hamburger Button */
+/* =========================================
+   HAMBURGER BUTTON
+========================================= */
+
 .hamburger-btn {
   display: none;
+
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
   gap: 5px;
+
   background: none;
   border: none;
+
   cursor: pointer;
-  padding: 6px;
+  padding: 8px;
   border-radius: 6px;
+
   flex-shrink: 0;
 }
 
 .hamburger-line {
   display: block;
-  width: 26px;
+
+  width: 27px;
   height: 2.5px;
+
   background: #ffffff;
   border-radius: 2px;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
 }
 
 .hamburger-btn.open .hamburger-line:nth-child(1) {
@@ -164,17 +290,27 @@
   transform: rotate(-45deg) translate(5px, -5px);
 }
 
-/* Mobile / Tablet Dropdown */
+/* =========================================
+   MOBILE MENU
+========================================= */
+
 .mobile-menu {
   display: none;
+
   max-height: 0;
   overflow: hidden;
+
   transition: max-height 0.35s ease;
-  background: linear-gradient(180deg, #7b2cbf, #3a0ca3);
+
+  background: linear-gradient(
+    180deg,
+    #7b2cbf,
+    #3a0ca3
+  );
 }
 
 .mobile-menu.open {
-  max-height: 440px;
+  max-height: 500px;
 }
 
 .mobile-menu-inner {
@@ -186,16 +322,25 @@
   padding: 12px 20px 20px;
 }
 
+/* MOBILE LINKS */
+
 .mobile-nav-link {
   display: block;
+
   color: #ffffff;
   text-decoration: none;
+
   font-weight: 500;
   font-size: 16px;
+
   padding: 11px 0;
+
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   border-left: 3px solid transparent;
-  transition: border-color 0.25s ease, padding-left 0.25s ease;
+
+  transition:
+    border-color 0.25s ease,
+    padding-left 0.25s ease;
 }
 
 .mobile-nav-link.active {
@@ -204,24 +349,54 @@
   padding-left: 10px;
 }
 
-.mobile-login-btn {
-  display: block;
-  margin-top: 14px;
-  text-align: center;
-  background-color: #ffffff;
-  color: #111111;
+/* MOBILE THEME */
+
+.mobile-theme-btn {
+  width: 100%;
+  margin-top: 12px;
+
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.55);
   padding: 10px;
   border-radius: 8px;
-  text-decoration: none;
+
   font-weight: 600;
   font-size: 15px;
+
+  cursor: pointer;
 }
+
+/* MOBILE LOGIN */
+
+.mobile-login-btn {
+  display: block;
+
+  margin-top: 12px;
+  text-align: center;
+
+  background: #ffffff;
+  color: #111111;
+
+  padding: 10px;
+  border-radius: 8px;
+
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
 
 @keyframes tutuLogoAppear {
   0% {
     opacity: 0;
-    transform: translateY(-12px) scale(0.95);
+    transform: translateY(-12px) scale(0.94);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -233,23 +408,43 @@
   100% {
     transform: translateY(0);
   }
+
   50% {
-    transform: translateY(-2.5px);
+    transform: translateY(-3px);
   }
 }
 
-@keyframes tutuLogoSweep {
-  0%,
-  65% {
-    transform: translateX(-140%);
+@keyframes brandShimmer {
+  0% {
+    background-position: 200% center;
   }
+
   100% {
-    transform: translateX(160%);
+    background-position: -200% center;
   }
 }
 
-/* Tablets & smaller laptops (<= 1024px) */
+/* =========================================
+   LAPTOPS
+========================================= */
+
+@media (min-width: 1025px) {
+  .navbar-inner {
+    padding-left: 12px;
+    padding-right: 24px;
+  }
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
 @media (max-width: 1024px) {
+  .navbar-inner {
+    height: 100px;
+    padding: 0 18px;
+  }
+
   .desktop-nav {
     display: none;
   }
@@ -263,44 +458,76 @@
   }
 
   .tutu-logo-image {
-    width: 205px;
-    height: 56px;
+    width: 108px;
+    height: 88px;
+  }
+
+  .tutu-brand-name {
+    font-size: 31px;
   }
 }
 
-/* Phones (<= 768px) */
+/* =========================================
+   PHONES
+========================================= */
+
 @media (max-width: 768px) {
   .navbar-inner {
-    height: 72px;
+    height: 88px;
+    padding: 0 12px;
   }
 
   .tutu-logo {
-    border-radius: 10px;
+    gap: 8px;
   }
 
   .tutu-logo-image {
-    width: 168px;
-    height: 46px;
-    border-radius: 8px;
+    width: 88px;
+    height: 76px;
+  }
+
+  .tutu-brand-name {
+    font-size: 24px;
+    letter-spacing: -0.8px;
   }
 }
 
-/* Very narrow phones (<= 380px) */
+/* =========================================
+   SMALL PHONES
+========================================= */
+
 @media (max-width: 380px) {
+  .navbar-inner {
+    height: 78px;
+    padding: 0 9px;
+  }
+
+  .tutu-logo {
+    gap: 5px;
+  }
+
+  .tutu-logo-image {
+    width: 68px;
+    height: 62px;
+  }
+
+  .tutu-brand-name {
+    font-size: 20px;
+  }
+
   .hamburger-btn {
     margin-left: auto;
   }
-
-  .tutu-logo-image {
-    width: 142px;
-    height: 40px;
-  }
 }
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .tutu-logo,
-  .tutu-logo::after,
   .tutu-logo-image,
+  .tutu-brand-name,
   .mobile-menu,
   .hamburger-line {
     animation: none;

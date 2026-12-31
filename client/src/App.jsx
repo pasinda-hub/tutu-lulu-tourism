@@ -19,12 +19,23 @@ import NotFound from "./pages/NotFound.jsx";
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("darkMode");
-    return savedTheme ? JSON.parse(savedTheme) : false;
+    try {
+      const savedTheme = localStorage.getItem("darkMode");
+      return savedTheme ? JSON.parse(savedTheme) : false;
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {
-    localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    try {
+      localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.classList.toggle("dark", darkMode);
+    document.body.style.backgroundColor = darkMode ? "#0a0a0a" : "#f0f4ff";
+    document.body.style.color = darkMode ? "#ffffff" : "#1f2937";
   }, [darkMode]);
 
   return (
@@ -35,7 +46,8 @@ export default function App() {
           display: "flex",
           flexDirection: "column",
           backgroundColor: darkMode ? "#0a0a0a" : "#f0f4ff",
-          transition: "background-color 0.4s ease",
+          color: darkMode ? "#ffffff" : "#1f2937",
+          transition: "background-color 0.4s ease, color 0.3s ease",
         }}
       >
         <Header darkMode={darkMode} setDarkMode={setDarkMode} />
@@ -59,16 +71,16 @@ export default function App() {
             />
 
             <Route path="/tours" element={<Tours darkMode={darkMode} />} />
-            <Route path="/tours/:id" element={<TourDetails />} />
+            <Route path="/tours/:id" element={<TourDetails darkMode={darkMode} />} />
 
-            <Route path="/destinations" element={<Destinations />} />
-            <Route path="/destinations/:id" element={<DestinationDetails />} />
+            <Route path="/destinations" element={<Destinations darkMode={darkMode} />} />
+            <Route path="/destinations/:id" element={<DestinationDetails darkMode={darkMode} />} />
 
-            <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<NotFound darkMode={darkMode} />} />
           </Routes>
         </main>
 
-        <Footer />
+        <Footer darkMode={darkMode} />
       </div>
     </Router>
   );

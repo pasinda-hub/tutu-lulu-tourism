@@ -1,8 +1,18 @@
 import { Link } from "react-router-dom";
 
-export default function Footer() {
+export default function Footer({ darkMode = false }) {
+  const footerBg = darkMode
+    ? "linear-gradient(180deg, #1b0a2c, #090312)"
+    : "linear-gradient(180deg, #7b2cbf, #3a0ca3)";
+
   return (
-    <footer style={styles.footer}>
+    <footer
+      style={{
+        ...styles.footer,
+        background: footerBg,
+        borderTop: darkMode ? "1px solid rgba(255,255,255,0.1)" : "none",
+      }}
+    >
       <div style={styles.glowLine}></div>
 
       <div style={styles.container}>
@@ -35,12 +45,12 @@ export default function Footer() {
 const styles = {
   footer: {
     marginTop: "0px",
-    background: "linear-gradient(180deg, #7b2cbf, #3a0ca3)",
     backdropFilter: "blur(12px)",
     color: "white",
     textAlign: "center",
     padding: "60px 20px 30px",
     position: "relative",
+    transition: "background 0.3s ease",
   },
   glowLine: {
     position: "absolute",
