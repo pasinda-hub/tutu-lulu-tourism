@@ -14,19 +14,26 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const normalizeOrigin = (url) => String(url || "").trim().replace(/\/+$/, "");
+
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://tutuandlulu.vercel.app",
   process.env.CLIENT_URL,
-].filter(Boolean);
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const cleanOrigin = normalizeOrigin(origin);
+      if (!origin || allowedOrigins.includes(cleanOrigin)) {
         return callback(null, true);
       }
       callback(new Error("Not allowed by CORS"));
     },
+    credentials: true,
   })
 );
 
