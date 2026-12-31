@@ -293,8 +293,31 @@ export default function Booking({ darkMode = false }) {
         style={{ maxWidth: 880, margin: "0 auto", display: "grid", gap: 22 }}
       >
         <div style={{ textAlign: "center" }}>
-          <h1 style={{ margin: "0 0 6px", fontSize: "clamp(28px, 4vw, 38px)", fontWeight: 800 }}>
-            Book Your Sri Lanka Tour
+          <h1
+            style={{
+              margin: "0 0 8px",
+              fontSize: "clamp(30px, 4.5vw, 42px)",
+              fontWeight: 800,
+              letterSpacing: "-0.02em",
+              lineHeight: 1.15,
+              fontFamily: "'Poppins', sans-serif",
+              color: t.text,
+            }}
+          >
+            Book Your{" "}
+            <span
+              style={{
+                background: darkMode
+                  ? "linear-gradient(135deg, #818cf8 0%, #c084fc 55%, #f472b6 100%)"
+                  : "linear-gradient(135deg, #0e36ea 0%, #7039a6 55%, #760a83 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                display: "inline-block",
+              }}
+            >
+              Sri Lanka Tour
+            </span>
           </h1>
           <p style={{ margin: 0, color: t.textSub }}>
             Private trips coordinated with Mohan Suranga &amp; Tutu Lulu Tourism
@@ -486,6 +509,7 @@ export default function Booking({ darkMode = false }) {
             />
           </div>
 
+          {/* Package Tier commented out as requested
           <div>
             <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
               Package Tier
@@ -502,6 +526,7 @@ export default function Booking({ darkMode = false }) {
               ))}
             </select>
           </div>
+          */}
 
           <div
             style={{
@@ -552,9 +577,44 @@ export default function Booking({ darkMode = false }) {
               />
             </div>
           </div>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", paddingTop: 4 }}>
+            <button
+              type="submit"
+              disabled={submitting || loadingTours}
+              style={{
+                flex: "1 1 220px",
+                padding: "14px 24px",
+                borderRadius: 14,
+                border: "none",
+                background: "linear-gradient(135deg, #667eea, #764ba2)",
+                color: "#fff",
+                fontSize: 16,
+                fontWeight: 700,
+                cursor: submitting ? "not-allowed" : "pointer",
+              }}
+            >
+              {submitting ? "Submitting Booking..." : "Confirm Booking"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/tours")}
+              style={{
+                padding: "14px 20px",
+                borderRadius: 14,
+                border: `1px solid ${t.inputBorder}`,
+                background: "transparent",
+                color: t.text,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Back to Tours
+            </button>
+          </div>
         </section>
 
-        {/* 3. Payment & Summary */}
+        {/* 3. Payment & Summary commented out as requested
         <section
           style={{
             background: t.cardBg,
@@ -650,6 +710,7 @@ export default function Booking({ darkMode = false }) {
             </button>
           </div>
         </section>
+        */}
       </form>
     </div>
   );
