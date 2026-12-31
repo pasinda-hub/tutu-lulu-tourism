@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import TourCard from "./TourCard";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://tutuandlulu.vercel.app";
 
 const TourGrid = ({ filter = "all", sortBy = "popular", darkMode = false }) => {
   const [tours, setTours] = useState([]);

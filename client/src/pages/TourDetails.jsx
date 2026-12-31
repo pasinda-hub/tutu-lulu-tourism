@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://tutuandlulu.vercel.app";
 
 export default function TourDetails() {
   const { id } = useParams();

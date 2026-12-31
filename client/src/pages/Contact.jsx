@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://tutuandlulu.vercel.app";
 
 export default function Contact({ darkMode }) {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
