@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loader from "../components/common/Loader";
@@ -18,7 +17,8 @@ import {
   Palmtree,
 } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
 
 export default function HomePage({ darkMode = false }) {
   const navigate = useNavigate();
@@ -1177,8 +1177,8 @@ export default function HomePage({ darkMode = false }) {
         }
 
         @keyframes float3 {
-          0%, 100% { transform: translateY(0) translateX(0); }
-          50% { transform: translateY(-25px) translateX(-10px); }
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-18px); }
         }
 
         @keyframes rotate {
@@ -1187,127 +1187,13 @@ export default function HomePage({ darkMode = false }) {
         }
 
         @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(30px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .hero-bg-image {
-            animation: none;
+          from {
+            opacity: 0;
+            transform: translateY(24px);
           }
-          .bg-image-1 {
-            opacity: 0.85;
-          }
-        }
-
-        @media (max-width: 1024px) {
-          .hero-title {
-            font-size: 52px !important;
-          }
-
-          .section-title {
-            font-size: 36px;
-          }
-
-          .cta-box h2 {
-            font-size: 34px;
-          }
-        }
-
-        @media (max-width: 768px) {
-          .hero-section {
-            min-height: auto !important;
-            padding-top: 140px !important;
-            padding-bottom: 60px !important;
-          }
-
-          .hero-title {
-            font-size: 40px !important;
-          }
-
-          .hero-subtitle {
-            font-size: 16px !important;
-          }
-
-          .section-title {
-            font-size: 30px;
-          }
-
-          .cta-box h2 {
-            font-size: 28px;
-          }
-
-          .cta-box {
-            padding: 40px 24px;
-          }
-
-          .search-bar {
-            flex-direction: column;
-            gap: 10px;
-            padding: 14px !important;
-          }
-
-          .search-bar input {
-            width: 100%;
-            text-align: center;
-          }
-
-          .search-btn {
-            width: 100%;
-            justify-content: center;
-          }
-
-          .stats-row {
-            gap: 20px !important;
-          }
-
-          .stat-divider {
-            display: none;
-          }
-
-          .tours-grid {
-            grid-template-columns: 1fr;
-            max-width: 480px;
-          }
-
-          .floating-cards {
-            display: none;
-          }
-
-          .section-heading {
-            align-items: flex-start;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .hero-title {
-            font-size: 32px !important;
-          }
-
-          .hero-subtitle {
-            font-size: 15px !important;
-          }
-
-          .section-title {
-            font-size: 26px;
-          }
-
-          .cta-box h2 {
-            font-size: 24px;
-          }
-
-          .cta-box {
-            padding: 32px 18px;
-            border-radius: 20px;
-          }
-
-          .stats-row {
-            gap: 16px !important;
-          }
-
-          .category-button {
-            padding: 10px 16px;
-            font-size: 14px;
+          to {
+            opacity: 1;
+            transform: translateY(0);
           }
         }
       `}</style>
