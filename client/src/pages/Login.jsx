@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://tutuandlulu.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
 
 export default function Login({ darkMode }) {
   const [isLogin, setIsLogin] = useState(true);

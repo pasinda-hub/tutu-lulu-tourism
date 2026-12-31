@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "https://tutuandlulu.vercel.app";
+  import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
 
 export default function HomePage({ darkMode = false }) {
   const navigate = useNavigate();
