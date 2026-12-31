@@ -1,35 +1,31 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
-function createTransporter() {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    return null;
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
+
+export async function sendAdminEmail({ subject, html, text, replyTo }) {
+  const to = process.env.ADMIN_EMAIL || "pasindahimantha7@gmail.com";
+  const from = process.env.RESEND_FROM || "Tutu & Lulu <onboarding@resend.dev>";
+
+  if (!resend) {
+    console.warn("RESEND_API_KEY is missing; skipping admin email.");
+    return { skipped: true };
   }
 
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
-}
-
-export async function sendAdminEmail({ subject, html, replyTo }) {
-  const transporter = createTransporter();
-  const adminRecipient = process.env.ADMIN_EMAIL || process.env.EMAIL_USER;
-
-  if (!transporter || !adminRecipient) {
-    console.warn("Email skipped: missing EMAIL_USER, EMAIL_PASS, or ADMIN_EMAIL");
-    return false;
-  }
-
-  await transporter.sendMail({
-    from: `"Tutu Lulu Tourism" <${process.env.EMAIL_USER}>`,
-    to: adminRecipient,
-    ...(replyTo ? { replyTo } : {}),
+  const { data, error } = await resend.emails.send({
+    from,
+    to,
     subject,
     html,
+    text,
+    ...(replyTo ? { replyTo } : {}),
   });
 
-  return true;
+  if (error) {
+    console.error("Resend email error:", error);
+    throw new Error(error.message || "Failed to send admin email");
+  }
+
+  return data;
 }
