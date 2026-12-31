@@ -5,7 +5,7 @@ import DestinationMapPicker, {
   getDestinationOptions,
 } from "../components/booking/DestinationMapPicker";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "https://tutu-lulu-api.onrender.com";
 
 const DEFAULT_PACKAGES = [
   { name: "Standard", pricePerDay: 80 },
