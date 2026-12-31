@@ -67,7 +67,7 @@ export default function HomePage({ darkMode = false }) {
 
     const handleScroll = () => setScrollY(window.scrollY);
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       mounted = false;
@@ -85,6 +85,8 @@ export default function HomePage({ darkMode = false }) {
         style={{
           minHeight: "100vh",
           width: "100%",
+          maxWidth: "100vw",
+          boxSizing: "border-box",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -251,19 +253,24 @@ export default function HomePage({ darkMode = false }) {
       style={{
         minHeight: "100vh",
         width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
         background: t.bg,
         color: t.text,
         position: "relative",
-        overflow: "hidden",
+        overflowX: "clip",
         transition: "background 0.4s ease, color 0.4s ease",
       }}
     >
       {/* BACKGROUND AMBIENT SHAPES */}
 
       <div
+        aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
+          width: "100%",
+          height: "100%",
           zIndex: 0,
           overflow: "hidden",
           pointerEvents: "none",
@@ -273,13 +280,13 @@ export default function HomePage({ darkMode = false }) {
           style={{
             position: "absolute",
             borderRadius: "50%",
-            filter: "blur(100px)",
-            opacity: isDark ? 0.25 : 0.2,
-            width: "600px",
-            height: "600px",
+            filter: "blur(90px)",
+            opacity: isDark ? 0.22 : 0.18,
+            width: "min(520px, 75vw)",
+            height: "min(520px, 75vw)",
             background: bgShape1,
-            top: "-200px",
-            left: "-200px",
+            top: "-120px",
+            left: "0px",
             animation: "rotate 20s linear infinite",
           }}
         />
@@ -288,13 +295,13 @@ export default function HomePage({ darkMode = false }) {
           style={{
             position: "absolute",
             borderRadius: "50%",
-            filter: "blur(100px)",
-            opacity: isDark ? 0.25 : 0.2,
-            width: "500px",
-            height: "500px",
+            filter: "blur(90px)",
+            opacity: isDark ? 0.22 : 0.18,
+            width: "min(460px, 70vw)",
+            height: "min(460px, 70vw)",
             background: bgShape2,
-            bottom: "-150px",
-            right: "-150px",
+            bottom: "-80px",
+            right: "0px",
             animation: "rotate 25s linear infinite reverse",
           }}
         />
@@ -303,10 +310,10 @@ export default function HomePage({ darkMode = false }) {
           style={{
             position: "absolute",
             borderRadius: "50%",
-            filter: "blur(100px)",
-            opacity: isDark ? 0.25 : 0.2,
-            width: "400px",
-            height: "400px",
+            filter: "blur(90px)",
+            opacity: isDark ? 0.22 : 0.18,
+            width: "min(380px, 60vw)",
+            height: "min(380px, 60vw)",
             background: bgShape3,
             top: "50%",
             left: "50%",
@@ -323,12 +330,15 @@ export default function HomePage({ darkMode = false }) {
         style={{
           position: "relative",
           zIndex: 1,
+          width: "100%",
+          boxSizing: "border-box",
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           padding: "120px 20px 80px",
           textAlign: "center",
+          overflow: "hidden",
         }}
       >
         <div className="hero-background" aria-hidden="true">
@@ -351,10 +361,11 @@ export default function HomePage({ darkMode = false }) {
           style={{
             width: "100%",
             maxWidth: "900px",
+            boxSizing: "border-box",
             position: "relative",
             zIndex: 2,
             transition: "transform 0.5s ease-out",
-            transform: `translateY(${scrollY * 0.3}px)`,
+            transform: `translateY(${Math.min(scrollY * 0.2, 80)}px)`,
           }}
         >
           {/* BADGE */}
@@ -431,6 +442,8 @@ export default function HomePage({ darkMode = false }) {
             style={{
               display: "flex",
               alignItems: "center",
+              width: "100%",
+              boxSizing: "border-box",
               background: t.searchBg,
               borderRadius: "16px",
               padding: "8px 8px 8px 20px",
@@ -565,6 +578,7 @@ export default function HomePage({ darkMode = false }) {
 
         <div
           className="floating-cards"
+          aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
@@ -575,19 +589,19 @@ export default function HomePage({ darkMode = false }) {
             {
               icon: <Compass size={22} color="#667eea" />,
               label: "Adventure Awaits",
-              pos: { top: "18%", left: "6%" },
+              pos: { top: "18%", left: "4%" },
               anim: "float 6s ease-in-out infinite",
             },
             {
               icon: <MapPin size={22} color="#f093fb" />,
               label: "Global Tours",
-              pos: { top: "62%", right: "8%" },
+              pos: { top: "62%", right: "4%" },
               anim: "float2 7s ease-in-out infinite",
             },
             {
               icon: <Star size={22} color="#4facfe" />,
               label: "Top Rated",
-              pos: { bottom: "18%", left: "12%" },
+              pos: { bottom: "18%", left: "6%" },
               anim: "float3 8s ease-in-out infinite",
             },
           ].map((card, i) => (
@@ -828,24 +842,36 @@ export default function HomePage({ darkMode = false }) {
       {/* STYLES */}
 
       <style>{`
+        .home-page,
+        .home-page *,
+        .home-page *::before,
+        .home-page *::after {
+          box-sizing: border-box;
+        }
+
         .home-page {
           --home-card-bg: ${t.cardBg};
           --home-card-border: ${t.cardBorder};
           --home-text: ${t.text};
           --home-muted: ${t.textSub};
+          width: 100%;
+          max-width: 100%;
+          overflow-x: clip;
           transition: background 0.4s ease, color 0.4s ease;
         }
 
         .home-section {
           position: relative;
           z-index: 1;
+          width: 100%;
+          max-width: 100%;
           padding: 70px 20px;
           text-align: center;
         }
 
         .section-title {
           font-family: 'Poppins', sans-serif;
-          font-size: 42px;
+          font-size: clamp(28px, 4vw, 42px);
           font-weight: 700;
           margin: 0 0 40px;
         }
@@ -853,6 +879,8 @@ export default function HomePage({ darkMode = false }) {
         .hero-background {
           position: absolute;
           inset: 0;
+          width: 100%;
+          height: 100%;
           z-index: 0;
           overflow: hidden;
           pointer-events: none;
@@ -860,13 +888,15 @@ export default function HomePage({ darkMode = false }) {
 
         .hero-bg-image {
           position: absolute;
-          inset: -18px;
+          inset: 0;
+          width: 100%;
+          height: 100%;
           background-size: cover;
           background-position: center;
           background-repeat: no-repeat;
           filter: blur(0.5px) contrast(1.04);
           opacity: 0;
-          transform: scale(1.06);
+          transform: scale(1.04);
           animation: sriLankaTourismSlideshow 28s ease-in-out infinite;
           will-change: opacity, transform;
         }
@@ -894,17 +924,19 @@ export default function HomePage({ darkMode = false }) {
         .hero-bg-overlay {
           position: absolute;
           inset: 0;
+          width: 100%;
+          height: 100%;
           z-index: 1;
           pointer-events: none;
         }
 
         .hero-title {
-          font-size: 68px;
+          font-size: clamp(38px, 6vw, 68px);
           text-shadow: 0 2px 18px rgba(0,0,0,0.25);
         }
 
         .hero-subtitle {
-          font-size: 18px;
+          font-size: clamp(15px, 2vw, 18px);
           font-weight: 600;
           text-shadow: 0 2px 14px rgba(0,0,0,0.35);
         }
@@ -913,6 +945,7 @@ export default function HomePage({ darkMode = false }) {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
           gap: 24px;
+          width: 100%;
           max-width: 1200px;
           margin: 0 auto;
         }
@@ -983,6 +1016,7 @@ export default function HomePage({ darkMode = false }) {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          width: 100%;
           max-width: 1400px;
           margin: 0 auto 36px;
           flex-wrap: wrap;
@@ -1007,8 +1041,9 @@ export default function HomePage({ darkMode = false }) {
 
         .tours-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
           gap: 24px;
+          width: 100%;
           max-width: 1400px;
           margin: 0 auto;
         }
@@ -1114,9 +1149,10 @@ export default function HomePage({ darkMode = false }) {
         }
 
         .cta-box {
+          width: 100%;
           max-width: 800px;
           margin: 0 auto;
-          padding: 60px 40px;
+          padding: clamp(32px, 5vw, 60px) clamp(20px, 4vw, 40px);
           background: var(--home-card-bg);
           backdrop-filter: blur(10px);
           border: 1px solid var(--home-card-border);
@@ -1126,7 +1162,7 @@ export default function HomePage({ darkMode = false }) {
 
         .cta-box h2 {
           font-family: 'Poppins', sans-serif;
-          font-size: 42px;
+          font-size: clamp(28px, 4vw, 42px);
           font-weight: 700;
           margin: 0 0 14px;
         }
@@ -1159,10 +1195,10 @@ export default function HomePage({ darkMode = false }) {
         }
 
         @keyframes sriLankaTourismSlideshow {
-          0% { opacity: 0; transform: scale(1.06); }
+          0% { opacity: 0; transform: scale(1.03); }
           8% { opacity: 0.85; }
-          25% { opacity: 0.85; transform: scale(1.14); }
-          34% { opacity: 0; transform: scale(1.17); }
+          25% { opacity: 0.85; transform: scale(1.08); }
+          34% { opacity: 0; transform: scale(1.1); }
           100% { opacity: 0; }
         }
 
@@ -1173,12 +1209,23 @@ export default function HomePage({ darkMode = false }) {
 
         @keyframes float2 {
           0%, 100% { transform: translateY(0) translateX(0); }
-          50% { transform: translateY(-15px) translateX(10px); }
+          50% { transform: translateY(-15px) translateX(-8px); }
         }
 
         @keyframes float3 {
           0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-18px); }
+          50% { transform: translateY(-16px); }
+        }
+
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
 
         @keyframes rotate {
@@ -1186,14 +1233,9 @@ export default function HomePage({ darkMode = false }) {
           to { transform: rotate(360deg); }
         }
 
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(24px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
+        @media (max-width: 900px) {
+          .floating-cards {
+            display: none;
           }
         }
       `}</style>
